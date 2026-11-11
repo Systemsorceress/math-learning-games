@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Improper to Mixed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1e293b; --muted:#5b6b80; --paper:#fffdf6; --desk:#e9eef5;
+  --rule:#cfe0f5; --margin:#f3a3a3;
+  --blue:#2563eb; --blue-soft:#dbeafe;
+  --purple:#7c3aed; --purple-soft:#ede9fe;
+  --green:#16a34a; --green-soft:#dcfce7;
+  --red:#dc2626; --red-soft:#fee2e2;
+  --amber:#d97706; --amber-soft:#fef3c7;
+  --pink:#db2777; --pink-soft:#fce7f3;
+  --hand:'Patrick Hand', 'Comic Sans MS', cursive;
+  --body:'Nunito', Arial, sans-serif;
+  --shadow:0 14px 34px rgba(15,23,42,.14);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:var(--body); color:var(--ink); background:var(--desk);
+  background-image:radial-gradient(circle at 20% 10%,#f8fbff 0,transparent 40%),radial-gradient(circle at 90% 90%,#f3e8ff 0,transparent 35%);
+  font-size:clamp(16px,1.15vw + 10px,21px); line-height:1.5;
+  display:flex; flex-direction:column;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:4px solid #f59e0b; outline-offset:3px}
+
+/* ---------- top bar ---------- */
+.topbar{display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
+.home{color:var(--purple);font-weight:900;text-decoration:none;background:#fff;padding:6px 14px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.deck-title{font-family:var(--hand);font-size:1.4em;color:var(--purple)}
+.progress{flex:1;min-width:120px;height:12px;background:#fff;border-radius:999px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.12)}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--pink));transition:width .4s}
+.stars{font-weight:900;background:#fff;padding:6px 14px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+
+/* ---------- notebook page ---------- */
+.stage{flex:1;display:flex;justify-content:center;padding:6px 16px 0;min-height:0}
+.page{
+  position:relative;width:min(1150px,100%);
+  background:var(--paper);
+  background-image:linear-gradient(transparent 0 calc(2.1em - 1px),var(--rule) calc(2.1em - 1px) 2.1em);
+  background-size:100% 2.1em;
+  border-radius:6px 18px 18px 6px; box-shadow:var(--shadow);
+  padding:28px 28px 28px 92px; overflow:auto;
+}
+.page::before{content:"";position:absolute;left:66px;top:0;bottom:0;width:2px;background:var(--margin)}
+.holes{position:absolute;left:20px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-around;padding:40px 0}
+.holes i{width:22px;height:22px;border-radius:50%;background:var(--desk);box-shadow:inset 0 2px 4px rgba(0,0,0,.2)}
+@media (max-width:640px){
+  .page{padding:20px 16px 20px 40px}
+  .page::before{left:28px}
+  .holes{left:6px}.holes i{width:14px;height:14px}
+}
+
+.slide{display:none;animation:in .45s ease}
+.slide.active{display:block}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.tag{display:inline-block;font-weight:900;font-size:.75em;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--purple);padding:4px 12px;border-radius:999px}
+h1,h2{font-family:var(--hand);font-weight:400;line-height:1.15;margin:.25em 0 .35em}
+h1{font-size:clamp(2.2em,5vw,3.6em);color:var(--purple)}
+h2{font-size:clamp(1.7em,3.4vw,2.4em);color:var(--ink)}
+h2 .hl{background:linear-gradient(transparent 55%,#fde68a 55%)}
+p{margin:.4em 0 .8em}
+.muted{color:var(--muted)}
+.hand{font-family:var(--hand);font-size:1.25em}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+@media (max-width:800px){.grid2{grid-template-columns:1fr}}
+
+.card{background:#fff;border:2px solid #e2e8f0;border-radius:18px;padding:18px;box-shadow:0 4px 14px rgba(15,23,42,.06)}
+.sticky{background:#fef9c3;border:none;transform:rotate(-1deg);box-shadow:0 8px 18px rgba(0,0,0,.12);font-family:var(--hand);font-size:1.2em;padding:16px 20px;border-radius:4px}
+.sticky.pink{background:#fce7f3;transform:rotate(1deg)}
+.sticky.blue{background:#dbeafe;transform:rotate(-.5deg)}
+
+/* ---------- fractions ---------- */
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .12em;font-weight:900}
+.frac>span{padding:0 .15em}
+.frac>span:first-child{border-bottom:.09em solid currentColor}
+.mixed{display:inline-flex;align-items:center;font-weight:900}
+.mixed>b{font-size:1.5em;margin-right:.05em}
+.big{font-size:2.6em}
+.huge{font-size:3.6em}
+.c-blue{color:var(--blue)}.c-purple{color:var(--purple)}.c-green{color:var(--green)}.c-pink{color:var(--pink)}.c-amber{color:var(--amber)}.c-red{color:var(--red)}
+
+/* ---------- buttons ---------- */
+.btn{border:none;border-radius:14px;padding:10px 20px;font-weight:900;background:var(--purple);color:#fff;box-shadow:0 4px 0 #5b21b6;transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #5b21b6}
+.btn.alt{background:#fff;color:var(--purple);border:2px solid var(--purple);box-shadow:0 4px 0 #c4b5fd}
+.btn.green{background:var(--green);box-shadow:0 4px 0 #166534}
+.btn.pink{background:var(--pink);box-shadow:0 4px 0 #9d174d}
+.btn.amber{background:var(--amber);box-shadow:0 4px 0 #92400e}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+
+/* ---------- nav ---------- */
+.nav{display:flex;justify-content:center;align-items:center;gap:14px;padding:12px 16px 16px;flex-wrap:wrap}
+.dots{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.dots button{width:13px;height:13px;border-radius:50%;border:none;background:#cbd5e1;padding:0}
+.dots button.on{background:var(--purple);transform:scale(1.35)}
+.navbtn{border:none;background:#fff;border-radius:999px;padding:9px 20px;font-weight:900;color:var(--purple);box-shadow:0 3px 8px rgba(0,0,0,.1)}
+
+/* ---------- feedback ---------- */
+.fb{min-height:1.6em;font-weight:900;margin-top:10px}
+.fb.ok{color:var(--green)}.fb.no{color:var(--red)}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.pop{animation:pop .45s}
+@keyframes pop{50%{transform:scale(1.15)}}
+
+/* ---------- bars ---------- */
+.bars{display:flex;flex-direction:column;gap:10px}
+.barrow{display:flex;align-items:center;gap:10px}
+.bar{display:flex;flex:1;height:42px;border:3px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff;max-width:520px}
+.bar i{flex:1;border-right:2px solid var(--ink);transition:background .25s}
+.bar i:last-child{border-right:none}
+.bar i.f{background:var(--purple-soft);background:linear-gradient(180deg,#c4b5fd,#a78bfa)}
+.bar.whole i.f{background:linear-gradient(180deg,#86efac,#4ade80)}
+.barlabel{font-family:var(--hand);font-size:1.15em;min-width:96px}
+
+/* tiles */
+.tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:60px;padding:10px;border:3px dashed #c4b5fd;border-radius:14px;background:#faf5ff}
+.tile{width:54px;height:54px;border-radius:10px;background:linear-gradient(180deg,#c4b5fd,#a78bfa);display:flex;align-items:center;justify-content:center;color:#3b0764;font-size:.8em;animation:in .3s}
+.tile.leaving{animation:out .35s forwards}
+@keyframes out{to{opacity:0;transform:scale(.3) translateY(-30px)}}
+.boxes{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.wholebox{display:flex;flex-direction:column;align-items:center;gap:4px;animation:pop .5s}
+.wholebox .bar{width:150px;height:34px;flex:none}
+.wholebox span{font-family:var(--hand);color:var(--green);font-size:1.1em}
+
+/* steps */
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{position:relative;padding:10px 12px 10px 58px;margin-bottom:10px;border-radius:14px;background:#fff;border:2px solid #e2e8f0;opacity:.25;transition:.35s}
+.steps li.show{opacity:1;border-color:#c4b5fd;box-shadow:0 4px 12px rgba(124,58,237,.12)}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:12px;top:10px;width:34px;height:34px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900}
+
+/* division layout */
+.divbox{font-family:var(--hand);font-size:1.6em;line-height:1.4}
+.divbox .q{color:var(--green)}.divbox .r{color:var(--pink)}.divbox .d{color:var(--blue)}
+
+/* inputs */
+.ansbox{display:inline-flex;align-items:center;gap:8px;font-size:1.8em;font-weight:900}
+.ansbox .stack{display:flex;flex-direction:column;align-items:center;gap:4px}
+.ansbox .stack hr{width:100%;border:none;border-top:4px solid var(--ink);margin:0}
+.ansbox input{width:2.4em;text-align:center;border:3px solid #cbd5e1;border-radius:10px;padding:2px;font-weight:900;color:var(--purple);background:#fff}
+.ansbox input.whole{width:2.2em;height:2.4em;font-size:1em}
+.ansbox input:focus{border-color:var(--purple)}
+.ansbox input.good{border-color:var(--green);background:var(--green-soft)}
+.ansbox input.bad{border-color:var(--red);background:var(--red-soft)}
+
+/* sorter */
+.sortq{text-align:center;padding:18px}
+.choice-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+
+/* game */
+.hud{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.hud div{background:#fff;border:2px solid #e2e8f0;border-radius:12px;padding:6px 14px;font-weight:900}
+.timer{height:14px;border-radius:999px;background:#e2e8f0;overflow:hidden;margin-bottom:14px}
+.timer span{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--amber),var(--red));width:100%;transition:width .2s linear}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.opt{background:#fff;border:3px solid #e2e8f0;border-radius:16px;padding:12px;font-size:1.6em;color:var(--ink);transition:.15s}
+.opt:hover{border-color:var(--purple);transform:translateY(-2px)}
+.opt.good{background:var(--green-soft);border-color:var(--green)}
+.opt.bad{background:var(--red-soft);border-color:var(--red)}
+.gamecenter{text-align:center}
+.rocket{font-size:2.6em;display:inline-block;animation:float 2s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+
+/* mistakes */
+.mist{display:grid;gap:14px}
+.mcard{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#fff;border:2px solid #e2e8f0;border-radius:16px;padding:12px 16px}
+.mcard .eq{font-size:1.6em;display:flex;align-items:center;gap:8px;min-width:220px}
+.mcard .why{flex-basis:100%;font-family:var(--hand);font-size:1.15em;display:none}
+.mcard.done .why{display:block}
+
+input[type=range]{width:100%;accent-color:var(--purple)}
+.chant{display:flex;gap:10px;flex-wrap:wrap}
+.chant div{flex:1;min-width:140px;text-align:center;padding:14px 10px;border-radius:16px;color:#fff;font-weight:900;font-size:1.1em;transform:scale(.9);opacity:.35;transition:.35s}
+.chant div.on{transform:scale(1);opacity:1}
+.chant small{display:block;font-weight:400;font-size:.8em}
+
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<header class="topbar">
+  <a class="home" href="../index.html">← Missions</a>
+  <span class="deck-title">Improper → Mixed</span>
+  <div class="progress" aria-hidden="true"><span id="prog"></span></div>
+  <span class="stars">⭐ <span id="starCount">0</span></span>
+</header>
+
+<main class="stage">
+<div class="page" id="page">
+<div class="holes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+<!-- 1 TITLE -->
+<section class="slide active" data-title="Welcome">
+  <span class="tag">Year 6 · Fractions</span>
+  <h1>Improper Fractions<br>→ Mixed Numbers</h1>
+  <div class="grid2">
+    <div>
+      <p class="hand">Today's mission: turn "top-heavy" fractions into mixed numbers. Fast.</p>
+      <div class="card">
+        <b>By the end I can:</b>
+        <ul style="margin:.4em 0 0;padding-left:1.2em">
+          <li>spot an improper fraction</li>
+          <li>group parts into <b>wholes</b></li>
+          <li>use <b>division</b> to convert any improper fraction</li>
+          <li>beat the <b>Fraction Blaster</b> game 🚀</li>
+        </ul>
+      </div>
+    </div>
+    <div style="text-align:center">
+      <div class="sticky" style="display:inline-block">
+        <div class="muted" style="font-size:.8em">Teaser…</div>
+        <span class="huge c-purple"><span class="frac"><span>7</span><span>4</span></span></span>
+        <span class="huge">=</span>
+        <span class="huge c-green" id="teaser">?</span>
+      </div>
+      <p><button class="btn pink" id="teaseBtn">Reveal the answer</button></p>
+    </div>
+  </div>
+</section>
+
+<!-- 2 WHAT IS IMPROPER -->
+<section class="slide" data-title="What is improper?">
+  <span class="tag">Warm up</span>
+  <h2>What makes a fraction <span class="hl">improper</span>?</h2>
+  <div class="grid2">
+    <div>
+      <div class="sticky blue">
+        <b>Proper:</b> numerator <b>smaller</b> than denominator → less than 1 whole.<br>
+        <span class="big"><span class="frac"><span>3</span><span>5</span></span></span>
+      </div>
+      <br>
+      <div class="sticky pink">
+        <b>Improper:</b> numerator <b>equal or bigger</b> → 1 whole or more!<br>
+        <span class="big"><span class="frac"><span>9</span><span>5</span></span></span>
+      </div>
+    </div>
+    <div class="card sortq">
+      <div class="muted">Quick sort — round <span id="sortRound">1</span>/8</div>
+      <div class="huge c-purple" id="sortFrac"></div>
+      <div class="choice-row">
+        <button class="btn alt" data-sort="proper">Proper</button>
+        <button class="btn" data-sort="improper">Improper</button>
+      </div>
+      <div class="fb" id="sortFb"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 GROUPING -->
+<section class="slide" data-title="Make wholes">
+  <span class="tag">See it</span>
+  <h2>Group the pieces into <span class="hl">wholes</span></h2>
+  <div class="row" style="margin-bottom:10px">
+    <span class="big c-purple" id="grpFrac"></span>
+    <span class="hand muted">means <b id="grpN"></b> pieces, each worth <span id="grpUnit"></span></span>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div class="row" style="margin-top:12px">
+    <button class="btn green" id="grpBtn">Make a whole ✋</button>
+    <button class="btn alt" id="grpNew">New fraction 🔄</button>
+  </div>
+  <div class="boxes" id="boxes"></div>
+  <div class="fb ok" id="grpFb"></div>
+</section>
+
+<!-- 4 THE RULE -->
+<section class="slide" data-title="The rule">
+  <span class="tag">The secret</span>
+  <h2>Grouping is just <span class="hl">division</span>!</h2>
+  <p>"How many groups of the denominator fit in the numerator?"</p>
+  <div class="chant" id="chant">
+    <div style="background:var(--blue)">① DIVIDE<small>numerator ÷ denominator</small></div>
+    <div style="background:var(--green)">② WHOLE<small>answer = whole number</small></div>
+    <div style="background:var(--pink)">③ REMAINDER<small>leftover = new numerator</small></div>
+    <div style="background:var(--purple)">④ KEEP<small>denominator stays the same</small></div>
+  </div>
+  <p style="margin-top:16px"><button class="btn" id="chantBtn">Say it with me ▶</button></p>
+  <div class="card" style="display:flex;align-items:center;gap:22px;flex-wrap:wrap">
+    <span class="big"><span class="frac"><span class="c-blue">11</span><span class="c-purple">4</span></span></span>
+    <span class="divbox"><span class="c-blue">11</span> ÷ <span class="c-purple">4</span> = <span class="q">2</span> r <span class="r">3</span></span>
+    <span class="big">→</span>
+    <span class="big mixed"><b class="c-green">2</b><span class="frac"><span class="c-pink">3</span><span class="c-purple">4</span></span></span>
+  </div>
+</section>
+
+<!-- 5 WORKED EXAMPLE -->
+<section class="slide" data-title="Worked example">
+  <span class="tag">Worked example</span>
+  <h2>Convert <span class="frac c-purple"><span>17</span><span>5</span></span> step by step</h2>
+  <div class="grid2">
+    <ol class="steps" id="wSteps">
+      <li><b>Divide:</b> <span class="divbox">17 ÷ 5</span></li>
+      <li><b>How many 5s in 17?</b> 5, 10, <b>15</b> → <span class="divbox"><span class="q">3</span> fives</span></li>
+      <li><b>Remainder:</b> 17 − 15 = <span class="divbox r">2</span></li>
+      <li><b>Keep the denominator:</b> still fifths → <span class="divbox d">5</span></li>
+      <li><b>Answer:</b> <span class="big mixed"><b class="c-green">3</b><span class="frac"><span class="c-pink">2</span><span class="c-blue">5</span></span></span></li>
+      <li><b>Check:</b> 3 × 5 + 2 = 17 ✅</li>
+    </ol>
+    <div>
+      <div class="bars" id="wBars"></div>
+      <p class="row" style="margin-top:14px">
+        <button class="btn" id="wNext">Next step ▶</button>
+        <button class="btn alt" id="wReset">Restart</button>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 EXPLORER -->
+<section class="slide" data-title="Explorer">
+  <span class="tag">Play lab</span>
+  <h2>Fraction <span class="hl">Explorer</span></h2>
+  <div class="grid2">
+    <div class="card">
+      <label>Numerator: <b id="exNv"></b></label>
+      <input type="range" id="exN" min="1" max="40" value="13">
+      <label>Denominator: <b id="exDv"></b></label>
+      <input type="range" id="exD" min="2" max="10" value="4">
+      <div style="text-align:center;margin-top:12px">
+        <span class="big c-purple" id="exFrac"></span>
+        <span class="big">=</span>
+        <span class="big c-green" id="exMix"></span>
+      </div>
+      <p class="hand muted" id="exWhy" style="text-align:center"></p>
+    </div>
+    <div class="bars" id="exBars"></div>
+  </div>
+</section>
+
+<!-- 7 SPECIAL CASES -->
+<section class="slide" data-title="Special cases">
+  <span class="tag">Watch out</span>
+  <h2>Two <span class="hl">special cases</span></h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">🎯 No remainder</h3>
+      <p><span class="big"><span class="frac"><span>12</span><span>4</span></span></span> → 12 ÷ 4 = 3 r 0</p>
+      <p>No leftover pieces, so it is just a <b>whole number</b>: <span class="big c-green">3</span></p>
+      <div class="bars" id="spBars"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">✂️ Simplify the fraction part</h3>
+      <p><span class="big"><span class="frac"><span>14</span><span>4</span></span></span> → 14 ÷ 4 = 3 r 2 → <span class="big mixed"><b>3</b><span class="frac"><span>2</span><span>4</span></span></span></p>
+      <p><span class="frac"><span>2</span><span>4</span></span> simplifies to <span class="frac"><span>1</span><span>2</span></span>, so the best answer is
+        <span class="big mixed c-green"><b>3</b><span class="frac"><span>1</span><span>2</span></span></span></p>
+      <div class="sticky">Always ask: can the leftover fraction be simplified?</div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 GUIDED PRACTICE -->
+<section class="slide" data-title="Your turn">
+  <span class="tag">Your turn</span>
+  <h2>Convert it! <span class="muted hand" style="font-size:.55em">(<span id="gpScore">0</span> correct)</span></h2>
+  <div class="grid2">
+    <div class="card" style="text-align:center">
+      <div class="row" style="justify-content:center;gap:20px">
+        <span class="huge c-purple" id="gpFrac"></span>
+        <span class="huge">=</span>
+        <span class="ansbox">
+          <input class="whole" id="gpW" inputmode="numeric" aria-label="whole number">
+          <span class="stack">
+            <input id="gpN" inputmode="numeric" aria-label="numerator">
+            <hr>
+            <input id="gpD" inputmode="numeric" aria-label="denominator">
+          </span>
+        </span>
+      </div>
+      <div class="row" style="justify-content:center;margin-top:16px">
+        <button class="btn green" id="gpCheck">Check ✔</button>
+        <button class="btn amber" id="gpHint">Hint 💡</button>
+        <button class="btn alt" id="gpNext">Next ▶</button>
+      </div>
+      <div class="fb" id="gpFb"></div>
+    </div>
+    <div>
+      <div class="sticky blue" id="gpHintBox">Hints appear here, one at a time.</div>
+      <div class="bars" id="gpBars" style="margin-top:16px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 SPOT THE MISTAKE -->
+<section class="slide" data-title="Spot the mistake">
+  <span class="tag">Detective</span>
+  <h2>🔍 Right or <span class="hl">wrong</span>?</h2>
+  <p class="muted">Ms Frac's class tried these. Judge each one.</p>
+  <div class="mist" id="mist"></div>
+</section>
+
+<!-- 10 GAME -->
+<section class="slide" data-title="Fraction Blaster">
+  <span class="tag">Game</span>
+  <h2>🚀 Fraction <span class="hl">Blaster</span></h2>
+  <div id="gStart" class="gamecenter">
+    <div class="rocket">🚀</div>
+    <p>60 seconds. Pick the right mixed number. Streaks give bonus points!</p>
+    <p class="hand">Best score: <b id="gBest">0</b></p>
+    <button class="btn pink" id="gGo">Blast off!</button>
+  </div>
+  <div id="gPlay" hidden>
+    <div class="hud"><div>Score: <span id="gScore">0</span></div><div>Streak: 🔥<span id="gStreak">0</span></div><div>Time: <span id="gTime">60</span>s</div></div>
+    <div class="timer"><span id="gBar"></span></div>
+    <div class="gamecenter"><span class="huge c-purple" id="gQ"></span></div>
+    <div class="opts" id="gOpts"></div>
+  </div>
+  <div id="gEnd" class="gamecenter" hidden>
+    <div class="rocket">🏆</div>
+    <h2 id="gMsg"></h2>
+    <p>Correct: <b id="gRight"></b> · Best streak: <b id="gBestStreak"></b></p>
+    <button class="btn pink" id="gAgain">Play again</button>
+  </div>
+</section>
+
+<!-- 11 EXIT TICKET -->
+<section class="slide" data-title="Exit ticket">
+  <span class="tag">Exit ticket</span>
+  <h2>Show what you know ✏️</h2>
+  <div id="exit" class="grid2"></div>
+  <div class="row" style="margin-top:16px"><button class="btn green" id="exitCheck">Mark my ticket</button></div>
+  <div class="fb" id="exitFb"></div>
+  <div class="sticky" style="margin-top:18px">
+    <b>Remember:</b> DIVIDE → WHOLE → REMAINDER on top → KEEP the bottom. Then check: whole × denominator + remainder = numerator.
+  </div>
+</section>
+
+</div>
+</main>
+
+<nav class="nav">
+  <button class="navbtn" id="prev">◀ Back</button>
+  <div class="dots" id="dots"></div>
+  <button class="navbtn" id="next">Next ▶</button>
+</nav>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const rnd = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const gcd = (a,b) => b ? gcd(b,a%b) : a;
+const F = (n,d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+const M = (w,n,d) => n===0 ? `<span class="mixed"><b>${w}</b></span>` : w===0 ? F(n,d) : `<span class="mixed"><b>${w}</b>${F(n,d)}</span>`;
+
+/* ---------- stars ---------- */
+let stars = 0;
+function star(n=1){ stars+=n; const el=$('#starCount'); el.textContent=stars; el.parentElement.classList.remove('pop'); void el.offsetWidth; el.parentElement.classList.add('pop'); }
+
+/* ---------- confetti ---------- */
+const cv=$('#confetti'), cx=cv.getContext('2d'); let parts=[];
+function size(){cv.width=innerWidth;cv.height=innerHeight} size(); addEventListener('resize',size);
+function confetti(n=80){
+  const cols=['#7c3aed','#db2777','#16a34a','#f59e0b','#2563eb'];
+  for(let i=0;i<n;i++) parts.push({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*14,vy:Math.random()*-12-3,s:rnd(6,12),c:cols[i%5],r:Math.random()*6,life:120});
+  if(parts.length===n) tick();
+}
+function tick(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;p.life--;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore();});
+  parts=parts.filter(p=>p.life>0&&p.y<innerHeight+20);
+  if(parts.length) requestAnimationFrame(tick); else cx.clearRect(0,0,cv.width,cv.height);
+}
+function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+
+/* ---------- bars renderer ---------- */
+function drawBars(el,n,d,opts={}){
+  const total=Math.max(1,Math.ceil(n/d)); let left=n, html='';
+  for(let b=0;b<total;b++){
+    const fill=Math.min(d,left); left-=fill;
+    const whole=fill===d;
+    let cells=''; for(let i=0;i<d;i++) cells+=`<i class="${i<fill?'f':''}"></i>`;
+    const label= whole ? '<span class="c-green">1 whole</span>' : `<span class="c-pink">${F(fill,d)} left</span>`;
+    html+=`<div class="barrow"><span class="barlabel">${label}</span><div class="bar ${whole?'whole':''}">${cells}</div></div>`;
+  }
+  el.innerHTML=html;
+}
+
+/* ---------- navigation ---------- */
+const slides=$$('.slide'); let cur=0;
+const dots=$('#dots');
+slides.forEach((s,i)=>{const b=document.createElement('button');b.title=s.dataset.title;b.setAttribute('aria-label','Go to slide '+(i+1)+': '+s.dataset.title);b.onclick=()=>go(i);dots.appendChild(b)});
+function go(i){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  $$('#dots button').forEach((b,k)=>b.classList.toggle('on',k===cur));
+  $('#prog').style.width=((cur)/(slides.length-1)*100)+'%';
+  $('#prev').disabled=cur===0; $('#next').disabled=cur===slides.length-1;
+  $('#page').scrollTop=0;
+  if(location.hash!=='#'+(cur+1)) history.replaceState(null,'','#'+(cur+1));
+}
+$('#prev').onclick=()=>go(cur-1); $('#next').onclick=()=>go(cur+1);
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT') return;
+  if(e.key==='ArrowRight'||e.key==='PageDown') go(cur+1);
+  if(e.key==='ArrowLeft'||e.key==='PageUp') go(cur-1);
+});
+let tx=null;
+$('#page').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+$('#page').addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>80&&e.target.type!=='range')go(cur+(dx<0?1:-1));tx=null});
+go((parseInt(location.hash.slice(1))||1)-1);
+
+/* ---------- 1 teaser ---------- */
+$('#teaseBtn').onclick=()=>{$('#teaser').innerHTML=M(1,3,4);$('#teaser').classList.add('pop');confetti(40);star()};
+
+/* ---------- 2 sorter ---------- */
+let sRound=0,sScore=0,sAns;
+function sortNew(){
+  if(sRound>=8){$('#sortFrac').innerHTML='🎉';$('#sortFb').className='fb ok';$('#sortFb').textContent=`You scored ${sScore}/8!`;$('#sortRound').textContent=8;if(sScore>=6)confetti();return}
+  const d=rnd(2,9); const kind=Math.random()<.55?'improper':'proper';
+  const n = kind==='proper' ? rnd(1,d-1) : (Math.random()<.15? d : rnd(d+1,d*4));
+  sAns=kind; $('#sortFrac').innerHTML=F(n,d); $('#sortRound').textContent=sRound+1;
+}
+$$('[data-sort]').forEach(b=>b.onclick=()=>{
+  if(sRound>=8){sRound=0;sScore=0;$('#sortFb').textContent='';sortNew();return}
+  const fb=$('#sortFb');
+  if(b.dataset.sort===sAns){sScore++;star();fb.className='fb ok';fb.textContent=sAns==='improper'?'✅ Yes! Top is bigger or equal — 1 whole or more.':'✅ Yes! Top is smaller — less than 1.'}
+  else{fb.className='fb no';fb.textContent='❌ Compare the numerator with the denominator.';shake($('#sortFrac'))}
+  sRound++; setTimeout(sortNew,700);
+});
+sortNew();
+
+/* ---------- 3 grouping ---------- */
+let gN,gD,gLeft,gWholes;
+function grpNew(){
+  gD=rnd(3,6); gN=gD*rnd(1,3)+rnd(1,gD-1); gLeft=gN; gWholes=0;
+  $('#grpFrac').innerHTML=F(gN,gD); $('#grpN').textContent=gN; $('#grpUnit').innerHTML=F(1,gD);
+  $('#tiles').innerHTML=Array.from({length:gN},()=>`<div class="tile">${F(1,gD)}</div>`).join('');
+  $('#boxes').innerHTML=''; $('#grpFb').innerHTML=''; $('#grpBtn').disabled=false;
+}
+$('#grpBtn').onclick=()=>{
+  if(gLeft<gD) return;
+  const t=$$('#tiles .tile:not(.leaving)').slice(0,gD);
+  t.forEach(x=>x.classList.add('leaving'));
+  setTimeout(()=>{t.forEach(x=>x.remove())},340);
+  gLeft-=gD; gWholes++;
+  const box=document.createElement('div'); box.className='wholebox';
+  box.innerHTML=`<div class="bar whole">${'<i class="f"></i>'.repeat(gD)}</div><span>whole #${gWholes}</span>`;
+  $('#boxes').appendChild(box);
+  if(gLeft<gD){
+    $('#grpBtn').disabled=true;
+    setTimeout(()=>{$('#grpFb').innerHTML=`Only ${gLeft} piece${gLeft>1?'s':''} left — not enough for another whole! So <span class="big">${F(gN,gD)} = ${M(gWholes,gLeft,gD)}</span>`;confetti(50);star(2)},400);
+  }
+};
+$('#grpNew').onclick=grpNew; grpNew();
+
+/* ---------- 4 chant ---------- */
+$('#chantBtn').onclick=()=>{
+  const c=$$('#chant div'); c.forEach(x=>x.classList.remove('on'));
+  c.forEach((x,i)=>setTimeout(()=>x.classList.add('on'),i*800));
+  setTimeout(()=>star(),3300);
+};
+
+/* ---------- 5 worked example ---------- */
+let wStep=0;
+
+function wRender(){
+  $$('#wSteps li').forEach((li,i)=>li.classList.toggle('show',i<wStep));
+  const n = wStep>=3 ? 17 : 15;
+  if(wStep<=1) $('#wBars').innerHTML='<p class="hand muted">The bars will fill as we go…</p>';
+  else drawBars($('#wBars'),n,5);
+  $('#wNext').disabled=wStep>=6;
+  if(wStep===6){confetti(50);star()}
+}
+$('#wNext').onclick=()=>{wStep++;wRender()}; $('#wReset').onclick=()=>{wStep=0;wRender()}; wRender();
+
+/* ---------- 6 explorer ---------- */
+function exRender(){
+  const n=+$('#exN').value,d=+$('#exD').value,w=Math.floor(n/d),r=n%d;
+  $('#exNv').textContent=n;$('#exDv').textContent=d;
+  $('#exFrac').innerHTML=F(n,d);
+  $('#exMix').innerHTML= n<d? F(n,d) : M(w,r,d);
+  $('#exWhy').textContent = n<d ? 'Proper fraction — already less than 1, nothing to convert.' : `${n} ÷ ${d} = ${w} remainder ${r}` + (r===0?' → a whole number!':'');
+  drawBars($('#exBars'),n,d);
+}
+$('#exN').oninput=exRender;$('#exD').oninput=exRender;exRender();
+
+/* ---------- 7 special ---------- */
+drawBars($('#spBars'),12,4);
+
+/* ---------- 8 guided practice ---------- */
+let gp={},gpHintN=0,gpScore=0,gpDone=false;
+function gpNew(){
+  const d=rnd(2,9),w=rnd(1,6),r=rnd(1,d-1); gp={n:w*d+r,d,w,r}; gpHintN=0; gpDone=false;
+  $('#gpFrac').innerHTML=F(gp.n,gp.d);
+  ['#gpW','#gpN','#gpD'].forEach(s=>{$(s).value='';$(s).className=s==='#gpW'?'whole':''});
+  $('#gpFb').textContent=''; $('#gpHintBox').textContent='Hints appear here, one at a time.'; $('#gpBars').innerHTML='';
+  $('#gpW').focus({preventScroll:true});
+}
+function gpCheck(){
+  const W=$('#gpW'),N=$('#gpN'),D=$('#gpD');
+  const ok=[[W,gp.w],[N,gp.r],[D,gp.d]].map(([el,v])=>{const g=+el.value===v&&el.value!=='';el.className=(el===W?'whole ':'')+(g?'good':'bad');return g});
+  const fb=$('#gpFb');
+  if(ok.every(Boolean)){
+    if(!gpDone){gpDone=true;gpScore++;$('#gpScore').textContent=gpScore;star(gpHintN?1:2);confetti(60)}
+    fb.className='fb ok';fb.textContent=`🎉 Correct! ${gp.w} × ${gp.d} + ${gp.r} = ${gp.n}`;
+    drawBars($('#gpBars'),gp.n,gp.d);
+  } else {
+    fb.className='fb no';
+    fb.textContent=!ok[2]?'Check the denominator — it stays the same!':!ok[0]?`How many ${gp.d}s fit into ${gp.n}?`:'Your remainder goes on top. What is left over?';
+    shake(fb.parentElement);
+  }
+}
+const gpHints=[
+  ()=>`Divide: ${gp.n} ÷ ${gp.d}`,
+  ()=>`Count in ${gp.d}s: ${Array.from({length:gp.w+1},(_,i)=>(i+1)*gp.d).join(', ')}… which is the biggest that fits in ${gp.n}?`,
+  ()=>`${gp.w} × ${gp.d} = ${gp.w*gp.d}, so the whole number is ${gp.w}`,
+  ()=>`Remainder: ${gp.n} − ${gp.w*gp.d} = ${gp.r}. Denominator stays ${gp.d}.`
+];
+$('#gpHint').onclick=()=>{ if(gpHintN<gpHints.length){$('#gpHintBox').textContent='💡 '+gpHints[gpHintN]();gpHintN++} if(gpHintN>=3)drawBars($('#gpBars'),gp.n,gp.d) };
+$('#gpCheck').onclick=gpCheck; $('#gpNext').onclick=gpNew;
+['#gpW','#gpN','#gpD'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter')gpCheck()}));
+gpNew();
+
+/* ---------- 9 mistakes ---------- */
+const mistakes=[
+  {n:13,d:4,w:3,r:1,d2:4,ok:true,why:'Correct! 13 ÷ 4 = 3 r 1, denominator stays 4.'},
+  {n:11,d:3,w:3,r:2,d2:2,ok:false,why:'Wrong — the denominator changed! It must stay 3: the answer is 3⅔.'},
+  {n:19,d:5,w:4,r:3,d2:5,ok:false,why:'Wrong — 4 × 5 = 20, which is MORE than 19. Only 3 fives fit: 3 r 4 → 3⁴⁄₅.'},
+  {n:9,d:2,w:1,r:4,d2:2,ok:false,why:'Wrong — the remainder (4) is bigger than the denominator, so more wholes fit. 9 ÷ 2 = 4 r 1 → 4½.'},
+  {n:22,d:6,w:3,r:4,d2:6,ok:true,why:'Correct! 3 × 6 + 4 = 22. (Bonus: 4⁄6 simplifies to 2⁄3 → 3⅔.)'}
+];
+$('#mist').innerHTML=mistakes.map((m,i)=>`<div class="mcard" data-i="${i}"><div class="eq">${F(m.n,m.d)} = ${M(m.w,m.r,m.d2)}</div><div class="row"><button class="btn green" data-v="1">✔ Right</button><button class="btn pink" data-v="0">✘ Wrong</button></div><span class="fb"></span><div class="why"></div></div>`).join('');
+$$('#mist .mcard').forEach(c=>c.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  if(c.classList.contains('done'))return;
+  const m=mistakes[c.dataset.i], good=(b.dataset.v==='1')===m.ok;
+  c.classList.add('done'); c.querySelector('.why').textContent=m.why;
+  const fb=c.querySelector('.fb'); fb.className='fb '+(good?'ok':'no'); fb.textContent=good?'🕵️ Nice detective work!':'Not quite…';
+  c.querySelectorAll('button').forEach(x=>x.disabled=true);
+  if(good){star();c.classList.add('pop')}else shake(c);
+}));
+
+/* ---------- 10 game ---------- */
+let G={},gTimer=null;
+let best=0; try{best=+localStorage.getItem('imp2mixBest')||0}catch(e){}
+$('#gBest').textContent=best;
+function gQ(){
+  const d=rnd(2,9),w=rnd(1,7),r=rnd(1,d-1),n=w*d+r;
+  const key=(a,b,c)=>a+'|'+b+'|'+c;
+  const pool=[[w+1,r,d],[w,d-r,d],[r,w,d],[w,r+1,d],[w,r-1,d],[w,r,n],[w-1,r,d],[w,r,d+1]]
+    .filter(([a,b,c])=>a>=1&&b>=1&&b<c&&key(a,b,c)!==key(w,r,d));
+  const seen=new Set([key(w,r,d)]),opts=[[w,r,d,true]];
+  pool.sort(()=>Math.random()-.5).forEach(o=>{if(opts.length<4&&!seen.has(key(...o))){seen.add(key(...o));opts.push([...o,false])}});
+  opts.sort(()=>Math.random()-.5);
+  $('#gQ').innerHTML=F(n,d)+' = ?';
+  $('#gOpts').innerHTML=opts.map(([a,b,c,ok])=>`<button class="opt" data-ok="${ok}">${M(a,b,c)}</button>`).join('');
+  G.lock=false;
+  $$('#gOpts .opt').forEach(btn=>btn.onclick=()=>{
+    if(G.lock)return; G.lock=true;
+    if(btn.dataset.ok==='true'){G.streak++;G.right++;G.bestStreak=Math.max(G.bestStreak,G.streak);G.score+=10+Math.min(G.streak-1,5)*2;btn.classList.add('good');if(G.streak%5===0)confetti(40)}
+    else{G.streak=0;btn.classList.add('bad');$$('#gOpts .opt').find(x=>x.dataset.ok==='true').classList.add('good');shake($('#gOpts'))}
+    $('#gScore').textContent=G.score;$('#gStreak').textContent=G.streak;
+    setTimeout(()=>{if(G.on)gQ()},btn.dataset.ok==='true'?450:1100);
+  });
+}
+function gStart(){
+  G={score:0,streak:0,right:0,bestStreak:0,t:60,on:true,end:Date.now()+60000};
+  $('#gStart').hidden=true;$('#gEnd').hidden=true;$('#gPlay').hidden=false;
+  $('#gScore').textContent=0;$('#gStreak').textContent=0;
+  gQ(); clearInterval(gTimer);
+  gTimer=setInterval(()=>{
+    const left=Math.max(0,(G.end-Date.now())/1000);
+    $('#gTime').textContent=Math.ceil(left);$('#gBar').style.width=(left/60*100)+'%';
+    if(left<=0)gEnd();
+  },200);
+}
+function gEnd(){
+  clearInterval(gTimer);G.on=false;
+  $('#gPlay').hidden=true;$('#gEnd').hidden=false;
+  $('#gRight').textContent=G.right;$('#gBestStreak').textContent=G.bestStreak;
+  const nb=G.score>best; if(nb){best=G.score;try{localStorage.setItem('imp2mixBest',best)}catch(e){}}
+  $('#gBest').textContent=best;
+  $('#gMsg').textContent=(nb?'🌟 New best! ':'')+G.score+' points';
+  star(Math.min(5,Math.floor(G.right/3))); confetti(100);
+}
+$('#gGo').onclick=gStart;$('#gAgain').onclick=gStart;
+
+/* ---------- 11 exit ticket ---------- */
+const exitQs=[[23,5],[15,4],[20,5],[26,8]];
+$('#exit').innerHTML=exitQs.map(([n,d],i)=>`<div class="card" style="display:flex;align-items:center;gap:14px;justify-content:center;flex-wrap:wrap">
+  <span class="big c-purple">${F(n,d)}</span><span class="big">=</span>
+  <span class="ansbox"><input class="whole" data-q="${i}" data-p="w" inputmode="numeric" aria-label="whole"><span class="stack"><input data-q="${i}" data-p="n" inputmode="numeric" aria-label="numerator"><hr><input data-q="${i}" data-p="d" inputmode="numeric" aria-label="denominator"></span></span>
+  </div>`).join('');
+$('#exit').insertAdjacentHTML('beforeend','<p class="muted hand" style="grid-column:1/-1;margin:0">Leave the fraction boxes empty if the answer is a whole number. Simplify if you can!</p>');
+$('#exitCheck').onclick=()=>{
+  let score=0;
+  exitQs.forEach(([n,d],i)=>{
+    const get=p=>$(`[data-q="${i}"][data-p="${p}"]`);
+    const w=Math.floor(n/d),r=n%d,g=gcd(r,d)||d;
+    const W=+get('w').value,N=get('n').value.trim(),D=get('d').value.trim();
+    let ok;
+    if(r===0) ok=W===w&&(N===''||N==='0');
+    else { const nn=+N,dd=+D; ok=W===w&&dd>0&&nn*d===r*dd; }
+    ['w','n','d'].forEach(p=>get(p).className=(p==='w'?'whole ':'')+(ok?'good':'bad'));
+    if(ok)score++;
+  });
+  const fb=$('#exitFb');
+  fb.className='fb '+(score===4?'ok':'no');
+  fb.textContent=score===4?'🏅 4/4 — you are an Improper-to-Mixed master!':`${score}/4 — red boxes need another look. Divide → Whole → Remainder → Keep.`;
+  if(score===4){confetti(150);star(5)}
+};
+})();
+</script>
+</body>
+</html>
