@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Algebra Bloom ✨ Visual Expression Builder</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Dyscalculia-Friendly Rounded Fonts: Lexend & Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Lexend', 'Nunito', 'sans-serif'],
+            display: ['Nunito', 'Lexend', 'sans-serif'],
+          },
+          colors: {
+            blush: {
+              50: '#FFF8FA',
+              100: '#FFEFF4',
+              200: '#FFDCE7',
+              300: '#FFB8CE',
+              400: '#F48FB1',
+              500: '#E0638D',
+            },
+            lavender: {
+              50: '#F8F6FF',
+              100: '#EFEAFF',
+              200: '#DDD2FF',
+              300: '#C3AEFF',
+              500: '#8865E8',
+              700: '#5C3BB8',
+            },
+            sage: {
+              50: '#F3FAF7',
+              100: '#E1F4EC',
+              200: '#BFE5D5',
+              500: '#499F7E',
+              700: '#2E7258',
+            },
+            cream: '#FFFDF9',
+            cocoa: '#43343B',
+            amberSoft: {
+              50: '#FFFBEB',
+              100: '#FEF3C7',
+              200: '#FDE68A',
+              700: '#92400E',
+            }
+          },
+          boxShadow: {
+            'soft': '0 10px 30px -5px rgba(224, 99, 141, 0.12), 0 4px 12px -2px rgba(136, 101, 232, 0.06)',
+            'pill': '0 4px 0px rgba(67, 52, 59, 0.12)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Lexend', sans-serif;
+      background-color: #FFF8FA;
+      background-image: 
+        radial-gradient(at 10% 10%, rgba(255, 220, 231, 0.55) 0px, transparent 50%),
+        radial-gradient(at 90% 15%, rgba(221, 210, 255, 0.5) 0px, transparent 50%),
+        radial-gradient(at 80% 85%, rgba(225, 244, 236, 0.6) 0px, transparent 50%),
+        radial-gradient(at 15% 85%, rgba(255, 239, 244, 0.7) 0px, transparent 50%);
+      color: #43343B;
+      letter-spacing: 0.015em;
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+
+    /* Color-Coded Math Tokens for Dyscalculia Clarity */
+    .token-var {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #EFEAFF;
+      color: #5C3BB8;
+      border: 2px solid #C3AEFF;
+      border-radius: 0.75rem;
+      padding: 0.15rem 0.65rem;
+      font-weight: 700;
+      font-family: 'Nunito', sans-serif;
+      box-shadow: 0 2px 0 #C3AEFF;
+    }
+
+    .token-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #E1F4EC;
+      color: #2E7258;
+      border: 2px solid #96D4BA;
+      border-radius: 0.75rem;
+      padding: 0.15rem 0.65rem;
+      font-weight: 700;
+      font-family: 'Nunito', sans-serif;
+      box-shadow: 0 2px 0 #96D4BA;
+    }
+
+    .token-op {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #FFEFF4;
+      color: #C84672;
+      border: 2px solid #FFB8CE;
+      border-radius: 0.75rem;
+      padding: 0.15rem 0.6rem;
+      font-weight: 800;
+      font-family: 'Nunito', sans-serif;
+      box-shadow: 0 2px 0 #FFB8CE;
+    }
+
+    /* Interactive Tile Buttons */
+    .math-tile {
+      transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+      user-select: none;
+    }
+    .math-tile:hover:not(:disabled) {
+      transform: translateY(-3px);
+    }
+    .math-tile:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    /* Gentle Floating Animation */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    /* Pop-in animation for added manipulatives */
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Smooth Slide Transition */
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .slide-enter {
+      animation: fadeSlide 0.35s ease-out forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFF8FA;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #FFB8CE;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blush-200 selection:text-cocoa flex flex-col">
+
+  <!-- Confetti Canvas Overlay -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- Top Navigation & Progress Header -->
+  <header class="w-full max-w-5xl mx-auto px-4 pt-4 pb-2 z-20">
+    <div class="bg-white/90 backdrop-blur-md border-2 border-blush-200 rounded-3xl px-4 py-3 sm:px-6 shadow-soft flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blush-300 to-lavender-300 flex items-center justify-center text-white shadow-sm">
+          <!-- Sparkle Flower SVG -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3M3 12h3m12 0h3m-2.636-6.364l-2.121 2.121m-8.486 8.486l-2.121 2.121m0-12.728l2.121 2.121m8.486 8.486l2.121 2.121" />
+            <circle cx="12" cy="12" r="3" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display font-extrabold text-lg sm:text-xl text-cocoa leading-tight">Algebra Bloom</h1>
+          <p class="text-xs text-cocoa/70 font-medium hidden sm:block">Visual &amp; Calm Expression Studio</p>
+        </div>
+      </div>
+
+      <!-- Progress Bar & Slide Counter -->
+      <div class="flex-1 max-w-xs sm:max-w-sm mx-2">
+        <div class="flex justify-between items-center text-xs font-bold text-cocoa/80 mb-1.5">
+          <span id="slide-counter-text">Slide 1 of 10</span>
+          <span id="stars-earned-badge" class="text-blush-500 flex items-center gap-1">
+            <span>★</span> <span id="star-count">0</span> Stars
+          </span>
+        </div>
+        <div class="w-full h-3 bg-blush-100 rounded-full overflow-hidden p-0.5 border border-blush-200">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-blush-400 via-lavender-500 to-sage-500 rounded-full transition-all duration-500" style="width: 10%;"></div>
+        </div>
+      </div>
+
+      <!-- Helpful Controls: Audio Toggle & Visual Scratchpad Drawer -->
+      <div class="flex items-center gap-2">
+        <button id="sound-toggle-btn" onclick="toggleSound()" title="Toggle Gentle Chimes" class="p-2.5 rounded-2xl bg-blush-50 hover:bg-blush-100 border-2 border-blush-200 text-cocoa transition flex items-center gap-1.5 text-xs font-bold">
+          <span id="sound-icon">🔔</span>
+          <span class="hidden md:inline" id="sound-label">Chimes On</span>
+        </button>
+
+        <button onclick="toggleScratchpad()" class="p-2.5 px-3.5 rounded-2xl bg-lavender-100 hover:bg-lavender-200 border-2 border-lavender-300 text-lavender-700 transition flex items-center gap-1.5 text-xs sm:text-sm font-bold shadow-sm">
+          <span>🧸</span>
+          <span>Visual Tray</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Color Legend Pill Bar (Always visible for dyscalculia color-coding reference) -->
+    <div class="mt-2.5 flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-xs font-semibold text-cocoa/80">
+      <span class="bg-white/80 px-3 py-1 rounded-full border border-blush-200 flex items-center gap-1.5">
+        <span class="w-3 h-3 rounded-full bg-lavender-500 inline-block"></span>
+        <span>Purple = Mystery Box (Letter)</span>
+      </span>
+      <span class="bg-white/80 px-3 py-1 rounded-full border border-blush-200 flex items-center gap-1.5">
+        <span class="w-3 h-3 rounded-full bg-sage-500 inline-block"></span>
+        <span>Green = Known Number</span>
+      </span>
+      <span class="bg-white/80 px-3 py-1 rounded-full border border-blush-200 flex items-center gap-1.5">
+        <span class="w-3 h-3 rounded-full bg-blush-500 inline-block"></span>
+        <span>Pink = Action (+, −, ÷)</span>
+      </span>
+    </div>
+  </header>
+
+  <!-- Main Slide Deck Stage -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-3 flex flex-col justify-center">
+    <div id="slide-card" class="bg-cream border-2 border-blush-200 rounded-[2rem] shadow-soft p-5 sm:p-8 md:p-10 relative overflow-hidden slide-enter">
+      
+      <!-- Decorative Corner Botanical Sparkles -->
+      <svg class="w-24 h-24 text-blush-200/60 absolute -top-4 -right-4 pointer-events-none" viewBox="0 0 100 100" fill="currentColor">
+        <path d="M50 0 C55 30 70 45 100 50 C70 55 55 70 50 100 C45 70 30 55 0 50 C30 45 45 30 50 0 Z" />
+      </svg>
+      <svg class="w-16 h-16 text-lavender-200/60 absolute -bottom-3 -left-3 pointer-events-none" viewBox="0 0 100 100" fill="currentColor">
+        <circle cx="50" cy="50" r="40" />
+      </svg>
+
+      <!-- Dynamic Slide Content Injects Here -->
+      <div id="slide-content" class="relative z-10"></div>
+
+    </div>
+
+    <!-- Bottom Slide Navigation Bar -->
+    <div class="mt-5 mb-4 flex items-center justify-between gap-3">
+      <button id="prev-btn" onclick="prevSlide()" class="px-5 py-3.5 rounded-2xl bg-white hover:bg-blush-50 disabled:opacity-40 disabled:pointer-events-none border-2 border-blush-200 text-cocoa font-bold text-sm sm:text-base flex items-center gap-2 shadow-sm transition">
+        <span>←</span> Previous
+      </button>
+
+      <!-- Slide Dots Indicator -->
+      <div id="slide-dots" class="hidden sm:flex items-center gap-2"></div>
+
+      <button id="next-btn" onclick="nextSlide()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-blush-400 to-lavender-500 hover:from-blush-500 hover:to-lavender-700 text-white font-bold text-sm sm:text-base flex items-center gap-2 shadow-md transition">
+        <span id="next-btn-label">Next Slide</span> <span>→</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- Slide-Over Visual Scratchpad / Manipulative Tray Drawer -->
+  <div id="scratchpad-drawer" class="fixed inset-0 z-40 hidden">
+    <!-- Backdrop -->
+    <div onclick="toggleScratchpad()" class="absolute inset-0 bg-cocoa/30 backdrop-blur-xs transition-opacity"></div>
+    
+    <!-- Drawer Panel -->
+    <aside class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-cream border-l-2 border-blush-200 shadow-2xl p-6 flex flex-col justify-between overflow-y-auto">
+      <div>
+        <div class="flex items-center justify-between pb-4 border-b-2 border-blush-100">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">🧸</span>
+            <div>
+              <h2 class="font-display font-extrabold text-lg text-cocoa">Visual Hands-On Tray</h2>
+              <p class="text-xs text-cocoa/70">Tap items to test and see any expression!</p>
+            </div>
+          </div>
+          <button onclick="toggleScratchpad()" class="w-10 h-10 rounded-2xl bg-blush-100 hover:bg-blush-200 text-cocoa font-bold flex items-center justify-center">✕</button>
+        </div>
+
+        <!-- Mystery Letter Picker -->
+        <div class="mt-4">
+          <label class="text-xs font-bold uppercase tracking-wider text-lavender-700 block mb-2">1. Pick a Mystery Box Letter:</label>
+          <div class="flex gap-2 flex-wrap" id="tray-letter-picker">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Add / Remove Controls -->
+        <div class="mt-5 grid grid-cols-2 gap-3">
+          <div class="bg-lavender-50 border-2 border-lavender-200 rounded-2xl p-3 text-center">
+            <p class="text-xs font-bold text-lavender-700 mb-2">Mystery Boxes (<span id="tray-letter-label">x</span>)</p>
+            <div class="flex items-center justify-center gap-2">
+              <button onclick="updateTray('boxes', -1)" class="w-9 h-9 rounded-xl bg-white border-2 border-lavender-300 font-bold text-lavender-700 hover:bg-lavender-100">−</button>
+              <span id="tray-box-count" class="font-extrabold text-lg w-6">1</span>
+              <button onclick="updateTray('boxes', 1)" class="w-9 h-9 rounded-xl bg-lavender-500 text-white font-bold hover:bg-lavender-700">+</button>
+            </div>
+          </div>
+
+          <div class="bg-sage-50 border-2 border-sage-200 rounded-2xl p-3 text-center">
+            <p class="text-xs font-bold text-sage-700 mb-2">Loose Gems (+1)</p>
+            <div class="flex items-center justify-center gap-2">
+              <button onclick="updateTray('gems', -1)" class="w-9 h-9 rounded-xl bg-white border-2 border-sage-300 font-bold text-sage-700 hover:bg-sage-100">−</button>
+              <span id="tray-gem-count" class="font-extrabold text-lg w-6">2</span>
+              <button onclick="updateTray('gems', 1)" class="w-9 h-9 rounded-xl bg-sage-500 text-white font-bold hover:bg-sage-700">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Workspace -->
+        <div class="mt-5 bg-white border-2 border-dashed border-blush-300 rounded-3xl p-4 min-h-[170px] flex flex-col justify-between">
+          <div id="tray-visual-area" class="flex flex-wrap items-center justify-center gap-3 py-2">
+            <!-- Visual items rendered here -->
+          </div>
+          
+          <div class="mt-3 pt-3 border-t border-blush-100 text-center">
+            <span class="text-xs font-bold text-cocoa/60 block mb-1">Live Expression:</span>
+            <div id="tray-expression-output" class="text-2xl font-extrabold flex items-center justify-center gap-2">
+              <!-- Live expression rendered here -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-blush-100 flex justify-between items-center">
+        <button onclick="resetTray()" class="text-xs font-bold text-blush-500 hover:underline">Clear Tray</button>
+        <button onclick="toggleScratchpad()" class="px-5 py-2.5 rounded-2xl bg-cocoa text-white text-sm font-bold">Back to Lesson</button>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. GENTLE WEB AUDIO SYNTHESIZER (Zero external audio dependencies)
+       ========================================================================== */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playChime(type = 'tap') {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'tap') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.08); // E5
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        } else if (type === 'success') {
+          // Soft harp arpeggio (C5 - E5 - G5 - B5)
+          const notes = [523.25, 659.25, 783.99, 987.77];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + idx * 0.09);
+            g.gain.setValueAtTime(0.1, now + idx * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.45);
+            o.start(now + idx * 0.09);
+            o.stop(now + idx * 0.09 + 0.45);
+          });
+        } else if (type === 'hint') {
+          // Gentle two-note warm chime
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(392, now + 0.12);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        }
+      } catch (e) {
+        // Ignore audio errors if blocked
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔔' : '🔕';
+      document.getElementById('sound-label').textContent = soundEnabled ? 'Chimes On' : 'Muted';
+      if (soundEnabled) playChime('tap');
+    }
+
+    /* ==========================================================================
+       2. CUSTOM INLINE SVG ILLUSTRATIONS (Crisp, Feminine & Accessible)
+       ========================================================================== */
+    const SVGs = {
+      giftBox: (letter = 'x', color = 'lavender') => `
+        <div class="inline-flex flex-col items-center animate-pop">
+          <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-lavender-100 to-lavender-200 border-2 border-lavender-500 shadow-sm flex items-center justify-center">
+            <!-- Ribbon Bow -->
+            <div class="absolute -top-3 flex items-center justify-center">
+              <svg class="w-10 h-6 text-blush-400" viewBox="0 0 40 24" fill="currentColor">
+                <path d="M20 12 C12 2 2 4 4 12 C6 18 16 14 20 12 Z" />
+                <path d="M20 12 C28 2 38 4 36 12 C34 18 24 14 20 12 Z" />
+                <circle cx="20" cy="12" r="3.5" fill="#E0638D"/>
+              </svg>
+            </div>
+            <!-- Vertical Ribbon -->
+            <div class="w-2.5 h-full bg-blush-300/60 absolute"></div>
+            <!-- Letter Tag -->
+            <span class="relative z-10 bg-white border-2 border-lavender-500 text-lavender-700 font-extrabold text-xl sm:text-2xl w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shadow-xs">
+              ${letter}
+            </span>
+          </div>
+          <span class="text-[11px] font-bold text-lavender-700 mt-1">Mystery "${letter}"</span>
+        </div>
+      `,
+      macaron: () => `
+        <div class="inline-flex flex-col items-center animate-pop" title="1 Macaron">
+          <svg class="w-11 h-11 sm:w-12 sm:h-12 drop-shadow-xs" viewBox="0 0 48 48">
+            <path d="M8 21 C8 13 40 13 40 21 Z" fill="#FFB8CE" stroke="#E0638D" stroke-width="2"/>
+            <rect x="7" y="21" width="34" height="6" rx="3" fill="#FFFDF9" stroke="#E0638D" stroke-width="1.5"/>
+            <path d="M8 27 C8 35 40 35 40 27 Z" fill="#FFB8CE" stroke="#E0638D" stroke-width="2"/>
+          </svg>
+          <span class="text-[10px] font-bold text-sage-700">+1</span>
+        </div>
+      `,
+      gem: () => `
+        <div class="inline-flex flex-col items-center animate-pop" title="1 Gem">
+          <svg class="w-11 h-11 sm:w-12 sm:h-12 drop-shadow-xs" viewBox="0 0 48 48">
+            <polygon points="14,10 34,10 42,20 24,40 6,20" fill="#BFE5D5" stroke="#2E7258" stroke-width="2.2" stroke-linejoin="round"/>
+            <polygon points="14,10 34,10 29,20 19,20" fill="#E1F4EC"/>
+            <line x1="6" y1="20" x2="42" y2="20" stroke="#2E7258" stroke-width="1.8"/>
+          </svg>
+          <span class="text-[10px] font-bold text-sage-700">+1</span>
+        </div>
+      `,
+      pouch: (letter = 'p') => `
+        <div class="inline-flex flex-col items-center animate-pop">
+          <div class="relative w-16 h-18 sm:w-18 sm:h-20 pt-2 flex flex-col items-center">
+            <svg class="w-16 h-16" viewBox="0 0 64 64">
+              <path d="M22 14 L18 6 L46 6 L42 14 Z" fill="#DDD2FF" stroke="#8865E8" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M16 16 C10 26 10 54 22 56 L42 56 C54 54 54 26 48 16 Z" fill="#EFEAFF" stroke="#8865E8" stroke-width="2.5"/>
+              <path d="M18 16 Q32 21 46 16" fill="none" stroke="#E0638D" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <span class="absolute top-8 bg-white border-2 border-lavender-500 text-lavender-700 font-extrabold text-lg w-8 h-8 rounded-lg flex items-center justify-center">
+              ${letter}
+            </span>
+          </div>
+          <span class="text-[11px] font-bold text-lavender-700">Pack (${letter})</span>
+        </div>
+      `,
+      heart: () => `
+        <div class="inline-flex flex-col items-center animate-pop">
+          <svg class="w-10 h-10" viewBox="0 0 48 48">
+            <path d="M24 41 C24 41 6 29 6 17 C6 11 11 7 16 7 C20 7 23 9 24 12 C25 9 28 7 32 7 C37 7 42 11 42 17 C42 29 24 41 24 41 Z" fill="#FF8FA3" stroke="#C84672" stroke-width="2.2"/>
+          </svg>
+          <span class="text-[10px] font-bold text-sage-700">+1</span>
+        </div>
+      `
+    };
+
+    /* ==========================================================================
+       3. PROGRESSIVE CURRICULUM DATA (10 Self-Explanatory Slides)
+       ========================================================================== */
+    let currentSlide = 0;
+    let starsEarned = new Set();
+
+    // State for interactive slides
+    let slide2Macarons = 3;
+    let slide2Letter = 'x';
+    let hintVisible = {};
+
+    // Dynamic Practice Data (Can be regenerated on replay!)
+    let quizData = {};
+
+    function generateQuizData() {
+      const s3Extras = [3, 4, 5, 6][Math.floor(Math.random() * 4)];
+      const s5Packs = [3, 4, 5][Math.floor(Math.random() * 3)];
+      const s5Bonus = [2, 3, 4][Math.floor(Math.random() * 3)];
+      const s7Bouquets = [3, 4, 5][Math.floor(Math.random() * 3)];
+      const s7Given = [2, 4, 5][Math.floor(Math.random() * 3)];
+      const s8Latte = [4, 5, 6][Math.floor(Math.random() * 3)];
+      const s8Croissant = [2, 3, 4][Math.floor(Math.random() * 3)];
+      const s9Add = [5, 7, 8, 9][Math.floor(Math.random() * 4)];
+
+      quizData = {
+        // Slide 3: Multiple choice with visual gems
+        s3: {
+          extras: s3Extras,
+          correct: `g + ${s3Extras}`,
+          options: [
+            { label: `g + ${s3Extras}`, html: `<span class="token-var">g</span> <span class="token-op">+</span> <span class="token-num">${s3Extras}</span>`, isCorrect: true },
+            { label: `${s3Extras}g`, html: `<span class="token-num">${s3Extras}</span><span class="token-var">g</span>`, isCorrect: false, hint: `Look closely! "${s3Extras}g" would mean ${s3Extras} full jewelry boxes. Here we have 1 box (g) PLUS ${s3Extras} loose gems.` },
+            { label: `g - ${s3Extras}`, html: `<span class="token-var">g</span> <span class="token-op">−</span> <span class="token-num">${s3Extras}</span>`, isCorrect: false, hint: `We are adding extra gems to the box, not taking them away! Look for the plus (+) sign.` }
+          ],
+          solved: false,
+          selected: null,
+          feedback: ''
+        },
+        // Slide 5: Clickable Tile Builder (4s + 2)
+        s5: {
+          packs: s5Packs,
+          bonus: s5Bonus,
+          targetTokens: [String(s5Packs), 's', '+', String(s5Bonus)],
+          bank: [String(s5Packs), 's', '+', '−', String(s5Bonus), '×'],
+          built: [],
+          solved: false,
+          feedback: ''
+        },
+        // Slide 7: Color-Coded Story Highlighter Tile Builder (3f - 4)
+        s7: {
+          bouquets: s7Bouquets,
+          given: s7Given,
+          targetTokens: [String(s7Bouquets), 'f', '−', String(s7Given)],
+          bank: [String(s7Bouquets), 'f', '+', '−', String(s7Given), '3'],
+          built: [],
+          solved: false,
+          feedback: ''
+        },
+        // Slide 8: Boutique / Bakery Budget Multiple Choice (5c + 3p)
+        s8: {
+          latteCost: s8Latte,
+          croissantCost: s8Croissant,
+          options: [
+            {
+              html: `<span class="token-num">${s8Latte}</span><span class="token-var">c</span> <span class="token-op">+</span> <span class="token-num">${s8Croissant}</span><span class="token-var">p</span>`,
+              isCorrect: true
+            },
+            {
+              html: `<span class="token-num">${s8Latte + s8Croissant}</span><span class="token-var">cp</span>`,
+              isCorrect: false,
+              hint: `Coffees (c) and pastries (p) are different items, so we keep their groups separate with a + sign between them!`
+            },
+            {
+              html: `<span class="token-var">c</span> <span class="token-op">+</span> <span class="token-var">p</span> <span class="token-op">+</span> <span class="token-num">${s8Latte + s8Croissant}</span>`,
+              isCorrect: false,
+              hint: `Each coffee costs $${s8Latte}, so "c" coffees cost ${s8Latte} multiplied by c (${s8Latte}c).`
+            }
+          ],
+          solved: false,
+          selected: null,
+          feedback: ''
+        },
+        // Slide 9: 2-Step Challenge Tile Builder (2b + 7)
+        s9: {
+          add: s9Add,
+          targetTokens: ['2', 'b', '+', String(s9Add)],
+          bank: ['2', 'b', '+', '−', String(s9Add), '÷'],
+          built: [],
+          solved: false,
+          feedback: ''
+        }
+      };
+    }
+
+    generateQuizData();
+
+    /* ==========================================================================
+       4. SLIDE RENDERERS
+       ========================================================================== */
+    const slides = [
+      // SLIDE 1: Welcome Slide
+      () => `
+        <div class="text-center max-w-2xl mx-auto py-4">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blush-100 border border-blush-200 text-blush-500 text-xs font-extrabold uppercase tracking-wider mb-4">
+            <span>🌸</span> Self-Paced • Zero Stress • Visual Math
+          </div>
+          
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-cocoa leading-snug mb-4">
+            Welcome to <span class="text-transparent bg-clip-text bg-gradient-to-r from-blush-500 to-lavender-500">Algebra Bloom!</span>
+          </h2>
+          
+          <p class="text-base sm:text-lg text-cocoa/85 mb-6 leading-relaxed">
+            Have you ever wondered why letters suddenly appear in math? <br class="hidden sm:inline">
+            Here is a cozy secret: <strong>a letter is just a cute mystery gift box!</strong>
+          </p>
+
+          <!-- Visual Analogy Card -->
+          <div class="bg-white border-2 border-blush-200 rounded-3xl p-6 mb-7 shadow-xs">
+            <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+              ${SVGs.giftBox('x')}
+              <span class="token-op text-2xl">+</span>
+              <div class="flex gap-1.5">
+                ${SVGs.macaron()}
+                ${SVGs.macaron()}
+              </div>
+              <span class="text-2xl font-extrabold text-cocoa/50">=</span>
+              <div class="bg-blush-50 border-2 border-blush-200 rounded-2xl px-4 py-3 text-xl sm:text-2xl font-extrabold flex items-center gap-2">
+                <span class="token-var">x</span>
+                <span class="token-op">+</span>
+                <span class="token-num">2</span>
+              </div>
+            </div>
+            <p class="text-sm text-cocoa/75 mt-4">
+              Instead of guessing what is inside the wrapped box, we just call it <span class="token-var text-sm">x</span> and count the extra treats beside it!
+            </p>
+          </div>
+
+          <button onclick="nextSlide()" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-blush-400 to-lavender-500 hover:from-blush-500 hover:to-lavender-700 text-white font-extrabold text-lg shadow-md transition transform hover:-translate-y-0.5">
+            Let's Explore Together ✨
+          </button>
+        </div>
+      `,
+
+      // SLIDE 2: Concept 1 — The Mystery Box (Interactive Pack-a-Bag)
+      () => `
+        <div>
+          <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-lavender-700 mb-2">
+            <span class="px-2.5 py-1 rounded-lg bg-lavender-100">Concept 1 of 3</span>
+            <span>The Mystery Box (Variables)</span>
+          </div>
+
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-cocoa mb-3">
+            Naming What We Don't Know Yet
+          </h2>
+
+          <p class="text-base text-cocoa/85 mb-5">
+            When we don't know how many treats are inside a box, we give the box a <strong>letter name</strong> (called a <em>variable</em>). Tap the buttons below to add or remove macarons next to our mystery box!
+          </p>
+
+          <!-- Interactive Playground -->
+          <div class="bg-white border-2 border-lavender-200 rounded-3xl p-5 sm:p-6">
+            
+            <!-- Choose Letter & Count Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-blush-100">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-cocoa/70">Box Label:</span>
+                ${['x', 'b', 'n'].map(l => `
+                  <button onclick="setSlide2Letter('${l}')" class="w-9 h-9 rounded-xl font-extrabold text-sm border-2 transition ${slide2Letter === l ? 'bg-lavender-500 text-white border-lavender-700' : 'bg-lavender-50 text-lavender-700 border-lavender-200'}">
+                    ${l}
+                  </button>
+                `).join('')}
+              </div>
+
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-cocoa/70">Extra Macarons:</span>
+                <button onclick="changeSlide2Macarons(-1)" class="w-10 h-10 rounded-xl bg-blush-100 hover:bg-blush-200 text-cocoa font-extrabold text-lg">−</button>
+                <span class="w-8 text-center font-extrabold text-lg text-sage-700">${slide2Macarons}</span>
+                <button onclick="changeSlide2Macarons(1)" class="w-10 h-10 rounded-xl bg-sage-500 hover:bg-sage-700 text-white font-extrabold text-lg">+</button>
+              </div>
+            </div>
+
+            <!-- Visual Stage -->
+            <div class="my-6 flex flex-wrap items-center justify-center gap-4 min-h-[110px]">
+              ${SVGs.giftBox(slide2Letter)}
+              ${slide2Macarons > 0 ? `<span class="token-op text-2xl">+</span>` : ''}
+              <div class="flex flex-wrap items-center justify-center gap-2">
+                ${Array(slide2Macarons).fill(0).map(() => SVGs.macaron()).join('')}
+              </div>
+            </div>
+
+            <!-- Live Expression Readout -->
+            <div class="bg-blush-50 border-2 border-blush-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div class="text-sm font-semibold text-cocoa/80">
+                "1 mystery box <strong class="text-lavender-700">${slide2Letter}</strong>${slide2Macarons > 0 ? ` plus <strong class="text-sage-700">${slide2Macarons}</strong> extra macarons` : ' with no extras'}"
+              </div>
+              <div class="flex items-center gap-2 text-2xl font-extrabold bg-white px-4 py-2 rounded-xl border border-blush-200">
+                <span class="token-var">${slide2Letter}</span>
+                ${slide2Macarons > 0 ? `<span class="token-op">+</span> <span class="token-num">${slide2Macarons}</span>` : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+      `,
+
+      // SLIDE 3: Practice 1 — Simple Addition Expression
+      () => {
+        const q = quizData.s3;
+        return `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-3 py-1 rounded-lg bg-sage-100 text-sage-700 text-xs font-extrabold uppercase tracking-wider">Practice 1 of 5 • Warm-Up</span>
+              ${q.solved ? `<span class="text-xs font-extrabold text-sage-700 bg-sage-100 px-3 py-1 rounded-full">★ Star Earned!</span>` : ''}
+            </div>
+
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-cocoa mb-3">
+              Count the Jewelry Box &amp; Gems
+            </h2>
+
+            <p class="text-base sm:text-lg text-cocoa/90 mb-5">
+              Maya has a velvet jewelry box holding <span class="token-var">g</span> gems inside, plus <span class="token-num">${q.extras}</span> sparkling gems sitting next to it. Which expression shows her total gems?
+            </p>
+
+            <!-- Visual Picture of the Problem -->
+            <div class="bg-white border-2 border-blush-200 rounded-3xl p-5 mb-6 flex flex-wrap items-center justify-center gap-4">
+              ${SVGs.giftBox('g')}
+              <span class="token-op text-2xl">+</span>
+              <div class="flex flex-wrap gap-2 justify-center">
+                ${Array(q.extras).fill(0).map(() => SVGs.gem()).join('')}
+              </div>
+            </div>
+
+            <!-- Multiple Choice Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              ${q.options.map((opt, idx) => {
+                const isSelected = q.selected === idx;
+                let borderStyle = 'border-blush-200 bg-white hover:border-lavender-400';
+                if (isSelected && opt.isCorrect) borderStyle = 'border-sage-500 bg-sage-50 ring-2 ring-sage-200';
+                if (isSelected && !opt.isCorrect) borderStyle = 'border-amber-400 bg-amberSoft-50';
+
+                return `
+                  <button onclick="checkSlide3(${idx})" class="math-tile p-5 rounded-2xl border-2 ${borderStyle} flex flex-col items-center justify-center gap-2 shadow-xs">
+                    <div class="text-2xl flex items-center gap-1.5">${opt.html}</div>
+                    <span class="text-xs font-bold text-cocoa/60">Tap to choose</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Gentle Feedback Banner -->
+            ${q.feedback ? `
+              <div class="mt-5 p-4 rounded-2xl border-2 ${q.solved ? 'bg-sage-50 border-sage-200 text-sage-700' : 'bg-amberSoft-50 border-amberSoft-200 text-amberSoft-700'} flex items-start gap-3 animate-pop">
+                <span class="text-xl">${q.solved ? '🌸' : '💡'}</span>
+                <div class="text-sm sm:text-base font-semibold">${q.feedback}</div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      },
+
+      // SLIDE 4: Concept 2 — Groups of Boxes (Coefficients & Why we hide '×')
+      () => `
+        <div>
+          <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-lavender-700 mb-2">
+            <span class="px-2.5 py-1 rounded-lg bg-lavender-100">Concept 2 of 3</span>
+            <span>Groups of Mystery Boxes</span>
+          </div>
+
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-cocoa mb-3">
+            When We Have Multiple Identical Pouches
+          </h2>
+
+          <p class="text-base text-cocoa/85 mb-5">
+            Imagine you buy <strong>3 identical mystery pouches</strong>, and each pouch holds <span class="token-var">p</span> pins.
+          </p>
+
+          <!-- Visual Grouping -->
+          <div class="bg-white border-2 border-lavender-200 rounded-3xl p-5 sm:p-6 mb-5">
+            <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+              ${SVGs.pouch('p')}
+              <span class="token-op text-xl">+</span>
+              ${SVGs.pouch('p')}
+              <span class="token-op text-xl">+</span>
+              ${SVGs.pouch('p')}
+              <span class="text-2xl font-extrabold text-cocoa/50 mx-1">=</span>
+              <div class="bg-lavender-50 border-2 border-lavender-300 rounded-2xl px-5 py-3 flex items-center gap-1 text-3xl font-extrabold">
+                <span class="token-num">3</span><span class="token-var">p</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dyscalculia-Friendly Pro Tip Box -->
+          <div class="bg-blush-50 border-2 border-blush-200 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5">
+            <span class="text-2xl">✨</span>
+            <div class="text-sm sm:text-base text-cocoa/90">
+              <strong class="text-blush-500">Why do we glue 3 and p together as 3p?</strong><br>
+              In algebra, the multiplication sign <strong>"×"</strong> looks way too much like the letter <span class="token-var text-xs">x</span>! To keep our eyes from getting confused, we simply put the group count right in front of the letter: <span class="token-num text-sm">3</span><span class="token-var text-sm">p</span> means <em>"3 groups of p"</em>.
+            </div>
+          </div>
+        </div>
+      `,
+
+      // SLIDE 5: Practice 2 — Tile Builder (4s + 2)
+      () => {
+        const q = quizData.s5;
+        return renderTileBuilderSlide({
+          badge: 'Practice 2 of 5 • Tile Builder',
+          title: 'Build the Sticker Pack Expression',
+          storyHtml: `You buy <span class="token-num">${q.packs}</span> packs of <span class="token-var">s</span> mystery stickers, and the shopkeeper gifts you <span class="token-num">${q.bonus}</span> bonus stickers!`,
+          visualHtml: `
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+              ${Array(q.packs).fill(0).map(() => SVGs.pouch('s')).join('')}
+              <span class="token-op text-xl mx-1">+</span>
+              ${Array(q.bonus).fill(0).map(() => SVGs.heart()).join('')}
+            </div>
+          `,
+          hintText: `First show "${q.packs} packs of s" by tapping [${q.packs}] then [s]. Next, add the bonus stickers with [+] and [${q.bonus}]!`,
+          slideKey: 's5',
+          q
+        });
+      },
+
+      // SLIDE 6: Concept 3 — Taking Away & Sharing (Subtraction & Division)
+      () => `
+        <div>
+          <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-lavender-700 mb-2">
+            <span class="px-2.5 py-1 rounded-lg bg-lavender-100">Concept 3 of 3</span>
+            <span>Taking Away &amp; Sharing Equally</span>
+          </div>
+
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-cocoa mb-4">
+            Two More Cozy Actions
+          </h2>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Subtraction Card -->
+            <div class="bg-white border-2 border-blush-200 rounded-3xl p-5 flex flex-col justify-between">
+              <div>
+                <span class="inline-block px-3 py-1 rounded-full bg-blush-100 text-blush-500 text-xs font-extrabold mb-2">1. Taking Away (−)</span>
+                <h3 class="font-display font-bold text-lg text-cocoa mb-2">Eating or Giving Away</h3>
+                <p class="text-sm text-cocoa/80 mb-4">
+                  You bake a tray of <span class="token-var text-xs">c</span> cookies and eat <span class="token-num text-xs">5</span> of them. Order matters here—start with what you had first!
+                </p>
+              </div>
+              <div class="bg-blush-50 rounded-2xl p-3 text-center border border-blush-200">
+                <div class="text-2xl font-extrabold flex items-center justify-center gap-2">
+                  <span class="token-var">c</span>
+                  <span class="token-op">−</span>
+                  <span class="token-num">5</span>
+                </div>
+                <span class="text-xs text-cocoa/65 font-semibold mt-1 block">"c take away 5"</span>
+              </div>
+            </div>
+
+            <!-- Division Card -->
+            <div class="bg-white border-2 border-lavender-200 rounded-3xl p-5 flex flex-col justify-between">
+              <div>
+                <span class="inline-block px-3 py-1 rounded-full bg-lavender-100 text-lavender-700 text-xs font-extrabold mb-2">2. Sharing Equally (÷)</span>
+                <h3 class="font-display font-bold text-lg text-cocoa mb-2">Splitting Into Equal Shares</h3>
+                <p class="text-sm text-cocoa/80 mb-4">
+                  You split a jar of <span class="token-var text-xs">m</span> marbles equally between <span class="token-num text-xs">2</span> best friends. In algebra, we often write division like a cozy shelf (fraction bar)!
+                </p>
+              </div>
+              <div class="bg-lavender-50 rounded-2xl p-3 text-center border border-lavender-200 flex items-center justify-center gap-4">
+                <div class="inline-flex flex-col items-center font-extrabold text-xl">
+                  <span class="token-var px-3 py-0.5">m</span>
+                  <div class="w-10 h-0.5 bg-cocoa my-1 rounded-full"></div>
+                  <span class="token-num px-3 py-0.5">2</span>
+                </div>
+                <span class="text-sm font-bold text-cocoa/60">or</span>
+                <div class="text-xl font-extrabold flex items-center gap-1.5">
+                  <span class="token-var">m</span>
+                  <span class="token-op">÷</span>
+                  <span class="token-num">2</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `,
+
+      // SLIDE 7: Practice 3 — Color-Coded Story Highlighter (3f - 4)
+      () => {
+        const q = quizData.s7;
+        return renderTileBuilderSlide({
+          badge: 'Practice 3 of 5 • Color-Coded Story',
+          title: 'Translate the Highlighted Story',
+          storyHtml: `
+            <div class="bg-white border-2 border-blush-200 rounded-2xl p-4 text-lg leading-loose">
+              "Mia picks 
+              <span class="bg-sage-100 text-sage-700 px-2 py-0.5 rounded-lg font-extrabold border border-sage-300">${q.bouquets} bouquets</span> 
+              of 
+              <span class="bg-lavender-100 text-lavender-700 px-2 py-0.5 rounded-lg font-extrabold border border-lavender-300">f flowers</span> 
+              and 
+              <span class="bg-blush-100 text-blush-500 px-2 py-0.5 rounded-lg font-extrabold border border-blush-300">gives away</span> 
+              <span class="bg-sage-100 text-sage-700 px-2 py-0.5 rounded-lg font-extrabold border border-sage-300">${q.given} flowers</span>."
+            </div>
+          `,
+          visualHtml: '',
+          hintText: `Match the colors! "${q.bouquets} bouquets of f" becomes [${q.bouquets}] [f]. "Gives away ${q.given}" becomes [−] [${q.given}].`,
+          slideKey: 's7',
+          q
+        });
+      },
+
+      // SLIDE 8: Practice 4 — Cozy Café Budget (5c + 3p)
+      () => {
+        const q = quizData.s8;
+        return `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-3 py-1 rounded-lg bg-sage-100 text-sage-700 text-xs font-extrabold uppercase tracking-wider">Practice 4 of 5 • Café Menu</span>
+              ${q.solved ? `<span class="text-xs font-extrabold text-sage-700 bg-sage-100 px-3 py-1 rounded-full">★ Star Earned!</span>` : ''}
+            </div>
+
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-cocoa mb-3">
+              Cozy Café Order Total ☕🥐
+            </h2>
+
+            <p class="text-base text-cocoa/90 mb-5">
+              You are treating your friends at the Blossom Café! Each latte costs <span class="token-num">$${q.latteCost}</span> and each croissant costs <span class="token-num">$${q.croissantCost}</span>. If you order <span class="token-var">c</span> lattes and <span class="token-var">p</span> pastries, what is the total cost?
+            </p>
+
+            <!-- Menu Visual Cards -->
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 mb-6 max-w-lg mx-auto">
+              <div class="bg-white border-2 border-blush-200 rounded-2xl p-4 text-center">
+                <div class="text-3xl mb-1">☕</div>
+                <div class="font-bold text-cocoa">Rose Latte</div>
+                <div class="text-sm font-extrabold text-sage-700 mt-1">$${q.latteCost} each × <span class="token-var text-xs">c</span></div>
+              </div>
+              <div class="bg-white border-2 border-blush-200 rounded-2xl p-4 text-center">
+                <div class="text-3xl mb-1">🥐</div>
+                <div class="font-bold text-cocoa">Butter Croissant</div>
+                <div class="text-sm font-extrabold text-sage-700 mt-1">$${q.croissantCost} each × <span class="token-var text-xs">p</span></div>
+              </div>
+            </div>
+
+            <!-- Options -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              ${q.options.map((opt, idx) => {
+                const isSelected = q.selected === idx;
+                let borderStyle = 'border-blush-200 bg-white hover:border-lavender-400';
+                if (isSelected && opt.isCorrect) borderStyle = 'border-sage-500 bg-sage-50 ring-2 ring-sage-200';
+                if (isSelected && !opt.isCorrect) borderStyle = 'border-amber-400 bg-amberSoft-50';
+
+                return `
+                  <button onclick="checkSlide8(${idx})" class="math-tile p-5 rounded-2xl border-2 ${borderStyle} flex flex-col items-center justify-center gap-2 shadow-xs">
+                    <div class="text-xl sm:text-2xl flex items-center gap-1.5 flex-wrap justify-center">${opt.html}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${q.feedback ? `
+              <div class="mt-5 p-4 rounded-2xl border-2 ${q.solved ? 'bg-sage-50 border-sage-200 text-sage-700' : 'bg-amberSoft-50 border-amberSoft-200 text-amberSoft-700'} flex items-start gap-3 animate-pop">
+                <span class="text-xl">${q.solved ? '🌸' : '💡'}</span>
+                <div class="text-sm sm:text-base font-semibold">${q.feedback}</div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      },
+
+      // SLIDE 9: Practice 5 — 2-Step Challenge with Toggleable Visual Hint
+      () => {
+        const q = quizData.s9;
+        return renderTileBuilderSlide({
+          badge: 'Practice 5 of 5 • Final Challenge',
+          title: 'Bracelet Making Challenge ✨',
+          storyHtml: `
+            <p class="text-base sm:text-lg text-cocoa/90">
+              Start with a pouch of <span class="token-var">b</span> pearl beads, <strong>double</strong> the number of pouches, and then add <span class="token-num">${q.add}</span> crystal charm beads.
+            </p>
+          `,
+          visualHtml: `
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              ${SVGs.pouch('b')}
+              ${SVGs.pouch('b')}
+              <span class="token-op text-xl">+</span>
+              <span class="px-3 py-1.5 rounded-xl bg-sage-100 border border-sage-300 text-sage-700 font-extrabold text-sm">+ ${q.add} charms</span>
+            </div>
+          `,
+          hintText: `"Double b" means 2 pouches of b, which we write as [2] [b]. Then add ${q.add} charms with [+] [${q.add}]!`,
+          slideKey: 's9',
+          q
+        });
+      },
+
+      // SLIDE 10: Celebration & Summary Slide
+      () => `
+        <div class="text-center max-w-2xl mx-auto py-3">
+          <div class="text-5xl mb-3 animate-float">👑🌸✨</div>
+          
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-cocoa mb-3">
+            You Did It, Algebra Star!
+          </h2>
+          
+          <p class="text-base sm:text-lg text-cocoa/85 mb-6">
+            You earned <strong class="text-blush-500">${starsEarned.size} out of 5 Stars</strong> and learned how to turn real-world stories into clean algebraic expressions!
+          </p>
+
+          <!-- Mastery Checklist Card -->
+          <div class="bg-white border-2 border-blush-200 rounded-3xl p-5 sm:p-6 text-left mb-7 shadow-xs">
+            <h3 class="font-display font-extrabold text-base text-lavender-700 uppercase tracking-wider mb-3">Your New Superpowers:</h3>
+            <ul class="space-y-3 text-sm sm:text-base font-medium text-cocoa/90">
+              <li class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-full bg-lavender-100 text-lavender-700 font-bold flex items-center justify-center shrink-0">✓</span>
+                <span>Using letters like <span class="token-var text-xs">x</span> and <span class="token-var text-xs">b</span> as mystery boxes</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-full bg-sage-100 text-sage-700 font-bold flex items-center justify-center shrink-0">✓</span>
+                <span>Grouping identical boxes cleanly like <span class="token-num text-xs">3</span><span class="token-var text-xs">p</span> (no confusing × signs!)</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-full bg-blush-100 text-blush-500 font-bold flex items-center justify-center shrink-0">✓</span>
+                <span>Building addition (<span class="token-op text-xs">+</span>) and subtraction (<span class="token-op text-xs">−</span>) expressions step-by-step</span>
+              </li>
+            </ul>
+          </div>
+
+          <button onclick="replayWorksheet()" class="px-7 py-4 rounded-2xl bg-gradient-to-r from-blush-400 to-lavender-500 hover:from-blush-500 hover:to-lavender-700 text-white font-extrabold text-base sm:text-lg shadow-md transition">
+            🔄 Practice Again with Fresh Numbers
+          </button>
+        </div>
+      `
+    ];
+
+    /* ==========================================================================
+       5. REUSABLE TILE BUILDER TEMPLATE (Slides 5, 7, 9)
+       ========================================================================== */
+    function renderTileBuilderSlide({ badge, title, storyHtml, visualHtml, hintText, slideKey, q }) {
+      const showHint = !!hintVisible[slideKey];
+
+      const getTokenStyle = (tok) => {
+        if (['+', '−', '×', '÷'].includes(tok)) return 'token-op';
+        if (/^[a-z]$/.test(tok)) return 'token-var';
+        return 'token-num';
+      };
+
+      return `
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="px-3 py-1 rounded-lg bg-sage-100 text-sage-700 text-xs font-extrabold uppercase tracking-wider">${badge}</span>
+            <div class="flex items-center gap-2">
+              ${q.solved ? `<span class="text-xs font-extrabold text-sage-700 bg-sage-100 px-3 py-1 rounded-full">★ Star Earned!</span>` : ''}
+              <button onclick="toggleSlideHint('${slideKey}')" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-amberSoft-100 hover:bg-amberSoft-200 text-amberSoft-700 border border-amberSoft-200 transition">
+                ${showHint ? '🙈 Hide Hint' : '💡 Need a Gentle Hint?'}
+              </button>
+            </div>
+          </div>
+
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-cocoa mb-3">${title}</h2>
+
+          <div class="mb-4">${storyHtml}</div>
+
+          ${showHint ? `
+            <div class="mb-4 p-3.5 rounded-2xl bg-amberSoft-50 border-2 border-amberSoft-200 text-amberSoft-700 text-sm font-semibold flex items-start gap-2.5 animate-pop">
+              <span class="text-lg">💡</span>
+              <div>
+                <p>${hintText}</p>
+                ${visualHtml ? `<div class="mt-3 pt-3 border-t border-amberSoft-200/60">${visualHtml}</div>` : ''}
+              </div>
+            </div>
+          ` : (visualHtml && slideKey !== 's9' ? `
+            <div class="bg-white border-2 border-blush-200 rounded-3xl p-4 mb-5">${visualHtml}</div>
+          ` : '')}
+
+          <!-- Expression Assembly Tray -->
+          <div class="bg-white border-2 border-dashed ${q.solved ? 'border-sage-500 bg-sage-50/40' : 'border-lavender-300'} rounded-3xl p-4 sm:p-5 mb-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-cocoa/60">Your Expression Tray (Tap a tile to remove):</span>
+              ${q.built.length > 0 && !q.solved ? `<button onclick="clearBuilder('${slideKey}')" class="text-xs font-bold text-blush-500 hover:underline">Clear All</button>` : ''}
+            </div>
+
+            <div class="min-h-[64px] flex flex-wrap items-center justify-center gap-2 py-2">
+              ${q.built.length === 0 
+                ? `<span class="text-sm text-cocoa/40 font-medium">Tap the colored tiles below to build your expression here...</span>`
+                : q.built.map((tok, i) => `
+                    <button onclick="removeBuilderToken('${slideKey}', ${i})" class="math-tile ${getTokenStyle(tok)} text-2xl px-4 py-2 animate-pop" title="Tap to remove">
+                      ${tok}
+                    </button>
+                  `).join('')
+              }
+            </div>
+          </div>
+
+          <!-- Available Tile Bank -->
+          <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-5">
+            ${q.bank.map(tok => `
+              <button onclick="addBuilderToken('${slideKey}', '${tok}')" ${q.solved ? 'disabled' : ''} class="math-tile ${getTokenStyle(tok)} text-xl sm:text-2xl px-5 py-3 cursor-pointer disabled:opacity-50">
+                ${tok}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex justify-center">
+            <button onclick="checkBuilder('${slideKey}')" ${q.built.length === 0 || q.solved ? 'disabled' : ''} class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-sage-500 to-lavender-500 hover:from-sage-700 hover:to-lavender-700 disabled:opacity-40 text-white font-extrabold text-base shadow-md transition">
+              ${q.solved ? 'Expression Complete! ✓' : 'Check My Expression ✨'}
+            </button>
+          </div>
+
+          <!-- Feedback Banner -->
+          ${q.feedback ? `
+            <div class="mt-5 p-4 rounded-2xl border-2 ${q.solved ? 'bg-sage-50 border-sage-200 text-sage-700' : 'bg-amberSoft-50 border-amberSoft-200 text-amberSoft-700'} flex items-start gap-3 animate-pop">
+              <span class="text-xl">${q.solved ? '🌸' : '💛'}</span>
+              <div class="text-sm sm:text-base font-semibold">${q.feedback}</div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       6. INTERACTIVE SLIDE LOGIC & HANDLERS
+       ========================================================================== */
+    function setSlide2Letter(letter) {
+      playChime('tap');
+      slide2Letter = letter;
+      renderSlide(false);
+    }
+
+    function changeSlide2Macarons(delta) {
+      playChime('tap');
+      slide2Macarons = Math.max(0, Math.min(8, slide2Macarons + delta));
+      renderSlide(false);
+    }
+
+    function checkSlide3(idx) {
+      const q = quizData.s3;
+      q.selected = idx;
+      const chosen = q.options[idx];
+      if (chosen.isCorrect) {
+        q.solved = true;
+        q.feedback = `Wonderful job! 1 mystery jewelry box (g) plus ${q.extras} loose gems is written as g + ${q.extras}.`;
+        awardStar('s3');
+      } else {
+        playChime('hint');
+        q.feedback = chosen.hint;
+      }
+      renderSlide(false);
+    }
+
+    function checkSlide8(idx) {
+      const q = quizData.s8;
+      q.selected = idx;
+      const chosen = q.options[idx];
+      if (chosen.isCorrect) {
+        q.solved = true;
+        q.feedback = `Spot on! $${q.latteCost} per coffee (${q.latteCost}c) plus $${q.croissantCost} per croissant (${q.croissantCost}p) gives ${q.latteCost}c + ${q.croissantCost}p.`;
+        awardStar('s8');
+      } else {
+        playChime('hint');
+        q.feedback = chosen.hint;
+      }
+      renderSlide(false);
+    }
+
+    function toggleSlideHint(slideKey) {
+      playChime('tap');
+      hintVisible[slideKey] = !hintVisible[slideKey];
+      renderSlide(false);
+    }
+
+    function addBuilderToken(slideKey, token) {
+      const q = quizData[slideKey];
+      if (q.solved || q.built.length >= 6) return;
+      playChime('tap');
+      q.built.push(token);
+      q.feedback = '';
+      renderSlide(false);
+    }
+
+    function removeBuilderToken(slideKey, index) {
+      const q = quizData[slideKey];
+      if (q.solved) return;
+      playChime('tap');
+      q.built.splice(index, 1);
+      q.feedback = '';
+      renderSlide(false);
+    }
+
+    function clearBuilder(slideKey) {
+      const q = quizData[slideKey];
+      if (q.solved) return;
+      playChime('tap');
+      q.built = [];
+      q.feedback = '';
+      renderSlide(false);
+    }
+
+    function checkBuilder(slideKey) {
+      const q = quizData[slideKey];
+      const userAnswer = q.built.join('');
+      const targetAnswer = q.targetTokens.join('');
+
+      // Also allow commutative addition (e.g., 2 + 4s instead of 4s + 2)
+      let altTarget = null;
+      if (slideKey === 's5') altTarget = `${q.bonus}+${q.packs}s`;
+      if (slideKey === 's9') altTarget = `${q.add}+2b`;
+
+      if (userAnswer === targetAnswer || (altTarget && userAnswer === altTarget)) {
+        q.solved = true;
+        q.feedback = `Beautifully built! "${q.targetTokens.join(' ')}" matches the story perfectly!`;
+        awardStar(slideKey);
+      } else {
+        playChime('hint');
+        // Gentle, encouraging diagnostic feedback
+        if (userAnswer.includes('×')) {
+          q.feedback = `Almost! Remember our cozy algebra rule: we don't need the "×" sign between a number and a letter—just put them right next to each other!`;
+        } else if (slideKey === 's7' && userAnswer.includes('+')) {
+          q.feedback = `Let's look closer! Mia "gives away" flowers, which means we are taking away (−) instead of adding (+).`;
+        } else if (slideKey === 's7' && userAnswer.startsWith(String(q.given))) {
+          q.feedback = `Check the order! Start with Mia's ${q.bouquets} bouquets of f (${q.bouquets}f), and then subtract the ${q.given} flowers she gave away.`;
+        } else {
+          q.feedback = `You're super close! Tap "Need a Gentle Hint?" above to see the step-by-step visual breakdown.`;
+        }
+      }
+      renderSlide(false);
+    }
+
+    function awardStar(key) {
+      if (!starsEarned.has(key)) {
+        starsEarned.add(key);
+        playChime('success');
+        launchConfetti();
+      } else {
+        playChime('tap');
+      }
+      updateHeader();
+    }
+
+    function replayWorksheet() {
+      playChime('success');
+      starsEarned.clear();
+      hintVisible = {};
+      generateQuizData();
+      currentSlide = 0;
+      renderSlide(true);
+    }
+
+    /* ==========================================================================
+       7. NAVIGATION & UI RENDERING
+       ========================================================================== */
+    function renderSlide(animate = true) {
+      const card = document.getElementById('slide-card');
+      const content = document.getElementById('slide-content');
+
+      if (animate) {
+        card.classList.remove('slide-enter');
+        void card.offsetWidth; // trigger reflow
+        card.classList.add('slide-enter');
+      }
+
+      content.innerHTML = slides[currentSlide]();
+      updateHeader();
+
+      if (currentSlide === slides.length - 1) {
+        launchConfetti();
+      }
+    }
+
+    function updateHeader() {
+      const total = slides.length;
+      document.getElementById('slide-counter-text').textContent = `Slide ${currentSlide + 1} of ${total}`;
+      document.getElementById('star-count').textContent = starsEarned.size;
+
+      const pct = ((currentSlide + 1) / total) * 100;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('prev-btn').disabled = currentSlide === 0;
+      
+      const nextBtn = document.getElementById('next-btn');
+      const nextLabel = document.getElementById('next-btn-label');
+      if (currentSlide === total - 1) {
+        nextBtn.style.visibility = 'hidden';
+      } else {
+        nextBtn.style.visibility = 'visible';
+        nextLabel.textContent = currentSlide === 0 ? 'Start' : 'Next Slide';
+      }
+
+      // Render slide dots
+      const dotsContainer = document.getElementById('slide-dots');
+      dotsContainer.innerHTML = slides.map((_, i) => `
+        <button onclick="goToSlide(${i})" aria-label="Go to slide ${i + 1}" class="h-2.5 rounded-full transition-all ${i === currentSlide ? 'w-7 bg-blush-500' : 'w-2.5 bg-blush-200 hover:bg-blush-300'}"></button>
+      `).join('');
+    }
+
+    function nextSlide() {
+      if (currentSlide < slides.length - 1) {
+        playChime('tap');
+        currentSlide++;
+        renderSlide(true);
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        playChime('tap');
+        currentSlide--;
+        renderSlide(true);
+      }
+    }
+
+    function goToSlide(idx) {
+      playChime('tap');
+      currentSlide = idx;
+      renderSlide(true);
+    }
+
+    /* ==========================================================================
+       8. VISUAL SCRATCHPAD / MANIPULATIVE TRAY DRAWER
+       ========================================================================== */
+    let trayState = {
+      letter: 'x',
+      boxes: 1,
+      gems: 2
+    };
+
+    function toggleScratchpad() {
+      playChime('tap');
+      const drawer = document.getElementById('scratchpad-drawer');
+      drawer.classList.toggle('hidden');
+      renderTray();
+    }
+
+    function setTrayLetter(l) {
+      playChime('tap');
+      trayState.letter = l;
+      renderTray();
+    }
+
+    function updateTray(type, delta) {
+      playChime('tap');
+      if (type === 'boxes') {
+        trayState.boxes = Math.max(0, Math.min(6, trayState.boxes + delta));
+      } else {
+        trayState.gems = Math.max(0, Math.min(10, trayState.gems + delta));
+      }
+      renderTray();
+    }
+
+    function resetTray() {
+      playChime('tap');
+      trayState = { letter: 'x', boxes: 0, gems: 0 };
+      renderTray();
+    }
+
+    function renderTray() {
+      const letters = ['x', 'b', 'g', 'p', 'c', 's'];
+      document.getElementById('tray-letter-picker').innerHTML = letters.map(l => `
+        <button onclick="setTrayLetter('${l}')" class="w-9 h-9 rounded-xl font-extrabold text-sm border-2 transition ${trayState.letter === l ? 'bg-lavender-500 text-white border-lavender-700' : 'bg-white text-lavender-700 border-lavender-200'}">
+          ${l}
+        </button>
+      `).join('');
+
+      document.getElementById('tray-letter-label').textContent = trayState.letter;
+      document.getElementById('tray-box-count').textContent = trayState.boxes;
+      document.getElementById('tray-gem-count').textContent = trayState.gems;
+
+      const visualArea = document.getElementById('tray-visual-area');
+      const output = document.getElementById('tray-expression-output');
+
+      if (trayState.boxes === 0 && trayState.gems === 0) {
+        visualArea.innerHTML = `<span class="text-sm text-cocoa/45 font-medium">Tap + above to place mystery boxes or gems on the tray!</span>`;
+        output.innerHTML = `<span class="token-num">0</span>`;
+        return;
+      }
+
+      let visuals = '';
+      for (let i = 0; i < trayState.boxes; i++) {
+        visuals += SVGs.giftBox(trayState.letter);
+      }
+      if (trayState.boxes > 0 && trayState.gems > 0) {
+        visuals += `<span class="token-op text-xl">+</span>`;
+      }
+      for (let i = 0; i < trayState.gems; i++) {
+        visuals += SVGs.gem();
+      }
+      visualArea.innerHTML = visuals;
+
+      // Build live expression HTML
+      let exprParts = [];
+      if (trayState.boxes === 1) {
+        exprParts.push(`<span class="token-var">${trayState.letter}</span>`);
+      } else if (trayState.boxes > 1) {
+        exprParts.push(`<span class="token-num">${trayState.boxes}</span><span class="token-var">${trayState.letter}</span>`);
+      }
+
+      if (trayState.boxes > 0 && trayState.gems > 0) {
+        exprParts.push(`<span class="token-op">+</span>`);
+      }
+
+      if (trayState.gems > 0) {
+        exprParts.push(`<span class="token-num">${trayState.gems}</span>`);
+      }
+
+      output.innerHTML = exprParts.join(' ');
+    }
+
+    /* ==========================================================================
+       9. PASTEL CONFETTI CELEBRATION ENGINE
+       ========================================================================== */
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const ctx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiAnimating = false;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti() {
+      const colors = ['#FFB8CE', '#E0638D', '#C3AEFF', '#8865E8', '#96D4BA', '#FDE68A'];
+      for (let i = 0; i < 65; i++) {
+        confettiParticles.push({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * 120,
+          size: 6 + Math.random() * 7,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 3,
+          vy: 2 + Math.random() * 3.5,
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 8,
+          shape: Math.random() > 0.5 ? 'circle' : 'rect'
+        });
+      }
+      if (!confettiAnimating) {
+        confettiAnimating = true;
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        if (p.shape === 'circle') {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        }
+        ctx.restore();
+      });
+
+      confettiParticles = confettiParticles.filter(p => p.y < confettiCanvas.height + 30);
+      if (confettiParticles.length > 0) {
+        requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimating = false;
+      }
+    }
+
+    // Keyboard arrow support for smooth desktop navigation
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    // Initialize first slide on load
+    window.onload = () => {
+      renderSlide(true);
+    };
+  </script>
+</body>
+</html>
