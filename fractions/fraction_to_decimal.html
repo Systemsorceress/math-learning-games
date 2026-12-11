@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fraction to Decimal Practice</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f3f2fc;
+      color: #292744;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: auto;
+      padding: 22px;
+    }
+
+    /* Header & Progress */
+    header {
+      background: #302b59;
+      color: #ffffff;
+      padding: 28px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+
+    header .eyebrow {
+      font-size: 13px;
+      letter-spacing: 1.2px;
+      font-weight: bold;
+      color: #b8adff;
+    }
+
+    header h1 {
+      margin: 6px 0;
+      font-size: 32px;
+    }
+
+    header p {
+      color: #dedafc;
+      margin: 0 0 14px 0;
+    }
+
+    .progress {
+      height: 8px;
+      background: #48417d;
+      border-radius: 20px;
+      margin: 12px 0 6px 0;
+      overflow: hidden;
+    }
+
+    .progress div {
+      height: 100%;
+      width: 25%;
+      background: #9f91f5;
+      border-radius: 20px;
+      transition: width 0.3s ease;
+    }
+
+    #progressText {
+      font-size: 14px;
+      color: #dedafc;
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 16px;
+      background: #6756c5;
+      color: #ffffff;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      margin: 4px 2px;
+      transition: opacity 0.2s;
+    }
+
+    button:hover {
+      opacity: 0.88;
+    }
+
+    button.secondary {
+      background: #e8e4fa;
+      color: #41377d;
+    }
+
+    button.sm-btn {
+      padding: 7px 12px;
+      font-size: 13px;
+    }
+
+    .tab {
+      background: #ffffff;
+      color: #554b89;
+      box-shadow: 0 2px 6px rgba(40, 36, 74, 0.05);
+      font-size: 15px;
+      padding: 11px 18px;
+    }
+
+    .tab.active {
+      background: #6756c5;
+      color: #ffffff;
+    }
+
+    /* Cards & Callouts */
+    .card {
+      background: #ffffff;
+      padding: 26px;
+      border-radius: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 15px rgba(40, 36, 74, 0.05);
+    }
+
+    h2 {
+      margin-top: 0;
+      color: #241f47;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .rule {
+      background: #f0edff;
+      padding: 16px 18px;
+      border-left: 4px solid #6756c5;
+      border-radius: 8px;
+      margin: 16px 0;
+    }
+
+    /* Stacked Mathematical Fractions */
+    .fraction {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 6px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .fraction .num {
+      border-bottom: 2px solid currentColor;
+      padding: 0 6px 2px 6px;
+    }
+
+    .fraction .den {
+      padding: 2px 6px 0 6px;
+    }
+
+    .fraction.lg {
+      font-size: 28px;
+    }
+
+    .fraction.sm {
+      font-size: 18px;
+    }
+
+    .math-equation {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      font-size: 26px;
+      font-weight: 600;
+      margin: 18px 0;
+      padding: 14px;
+      background: #faf9ff;
+      border-radius: 12px;
+    }
+
+    .math-inline {
+      font-family: 'Cambria Math', 'Times New Roman', serif;
+      font-size: 1.1em;
+      font-weight: 600;
+      color: #302b59;
+    }
+
+    /* Structured Long Division Bracket (Static) */
+    .ld-box {
+      display: inline-block;
+      background: #faf9ff;
+      border: 1px solid #e4e0f4;
+      border-radius: 12px;
+      padding: 18px 28px;
+      margin: 12px 0;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .ld-grid {
+      display: grid;
+      grid-template-columns: auto auto;
+      align-items: center;
+      justify-items: start;
+      line-height: 1.5;
+    }
+
+    .ld-divisor {
+      padding-right: 10px;
+      text-align: right;
+      color: #6756c5;
+    }
+
+    .ld-quotient {
+      grid-column: 2;
+      padding-left: 10px;
+      letter-spacing: 2px;
+      color: #168b83;
+      min-height: 32px;
+    }
+
+    .ld-dividend {
+      grid-column: 2;
+      border-top: 2.5px solid #292744;
+      border-left: 2.5px solid #292744;
+      border-top-left-radius: 6px;
+      padding: 2px 12px 2px 10px;
+      letter-spacing: 2px;
+    }
+
+    .ld-work {
+      grid-column: 2;
+      padding-left: 10px;
+      letter-spacing: 2px;
+      white-space: pre;
+    }
+
+    .ld-sub {
+      border-bottom: 2px solid #292744;
+      display: inline-block;
+      color: #a52d2d;
+    }
+
+    .highlight-num {
+      color: #6756c5;
+      font-weight: bold;
+    }
+
+    .highlight-den {
+      color: #168b83;
+      font-weight: bold;
+    }
+
+    /* Interactive Long Division Scratchpad (Stage 4) */
+    .scratchpad-wrap {
+      margin-top: 14px;
+      padding: 16px;
+      background: #ffffff;
+      border: 1.5px dashed #c8c0ed;
+      border-radius: 12px;
+    }
+
+    .scratchpad-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #6756c5;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 10px;
+    }
+
+    .ld-interactive {
+      display: inline-grid;
+      grid-template-columns: auto auto;
+      align-items: center;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 20px;
+      font-weight: 700;
+      background: #faf9ff;
+      padding: 16px 24px;
+      border-radius: 10px;
+      border: 1px solid #e4e0f4;
+    }
+
+    .ld-int-quotient {
+      grid-column: 2;
+      padding: 0 8px 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .ld-int-divisor {
+      grid-column: 1;
+      padding-right: 10px;
+      text-align: right;
+      color: #6756c5;
+    }
+
+    .ld-int-dividend {
+      grid-column: 2;
+      border-top: 2.5px solid #292744;
+      border-left: 2.5px solid #292744;
+      border-top-left-radius: 6px;
+      padding: 4px 12px 4px 10px;
+      letter-spacing: 6px;
+    }
+
+    .ld-int-row {
+      grid-column: 2;
+      padding: 4px 8px 4px 10px;
+      display: flex;
+      align-items: center;
+    }
+
+    .ld-int-sub-line {
+      border-bottom: 2px solid #292744;
+      padding-bottom: 6px;
+      margin-bottom: 4px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .minus-sign {
+      color: #a52d2d;
+      margin-right: 4px;
+      font-weight: bold;
+    }
+
+    /* Inputs inside the bracket */
+    input.ld-cell {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+      padding: 4px 2px;
+      border: 1.5px solid #b8adff;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #292744;
+    }
+
+    input.ld-cell.q-digit {
+      width: 28px;
+      color: #168b83;
+    }
+
+    input.ld-cell.step-num {
+      width: 58px;
+    }
+
+    input.ld-cell.cell-ok {
+      border-color: #176647;
+      background: #e4f7ed;
+      color: #176647;
+    }
+
+    input.ld-cell.cell-err {
+      border-color: #a52d2d;
+      background: #fff0ee;
+      color: #a52d2d;
+    }
+
+    /* Step Cards inside Worked Example */
+    .worked-step {
+      border-bottom: 1px solid #ece9f8;
+      padding: 16px 0;
+    }
+
+    .worked-step:last-of-type {
+      border-bottom: none;
+    }
+
+    .step-badge {
+      display: inline-block;
+      background: #e8e4fa;
+      color: #41377d;
+      font-weight: bold;
+      font-size: 13px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: 6px;
+    }
+
+    /* Standard Form Inputs & Feedback */
+    input.std-input,
+    textarea {
+      padding: 10px 14px;
+      border: 2px solid #d8d4ed;
+      border-radius: 9px;
+      font-size: 16px;
+      width: 155px;
+      font-family: inherit;
+    }
+
+    input.std-input:focus,
+    textarea:focus,
+    input.ld-cell:focus {
+      outline: none;
+      border-color: #6756c5;
+      box-shadow: 0 0 0 3px rgba(103, 86, 197, 0.15);
+    }
+
+    .feedback {
+      padding: 14px 16px;
+      border-radius: 9px;
+      margin-top: 14px;
+      display: none;
+      font-weight: 500;
+    }
+
+    .good {
+      display: block;
+      background: #e4f7ed;
+      color: #176647;
+      border: 1px solid #b8ebd0;
+    }
+
+    .bad {
+      display: block;
+      background: #fff0ee;
+      color: #a52d2d;
+      border: 1px solid #f5c6c0;
+    }
+
+    .hint {
+      color: #6756c5;
+      font-size: 15px;
+      margin-top: 10px;
+      font-weight: 500;
+    }
+
+    /* Practice Questions */
+    .question {
+      border: 1px solid #e5e1f2;
+      border-radius: 12px;
+      padding: 18px;
+      margin: 14px 0;
+      background: #fcfbfe;
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .question-header label {
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 16px;
+      margin: 0;
+    }
+
+    .small {
+      font-size: 14px;
+      font-weight: 600;
+      margin-left: 8px;
+    }
+
+    .score {
+      font-size: 22px;
+      font-weight: bold;
+      color: #168b83;
+    }
+
+    .guided-layout {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+
+    .guided-main {
+      flex: 1 1 320px;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 12px;
+      }
+      .card {
+        padding: 18px;
+      }
+      .ld-interactive {
+        padding: 12px;
+        font-size: 17px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="eyebrow">MATHEMATICS · SKILL BUILDER</div>
+    <h1>Fractions to Decimals</h1>
+    <p>Learn how to convert fractions into decimals using traditional long division.</p>
+    <div class="progress"><div id="progress"></div></div>
+    <div id="progressText">Stage 1 of 4</div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" onclick="showStage(0)">1. Learn</button>
+    <button class="tab" onclick="showStage(1)">2. Guided</button>
+    <button class="tab" onclick="showStage(2)">3. Partially Guided</button>
+    <button class="tab" onclick="showStage(3)">4. Independent</button>
+  </nav>
+
+  <!-- ==================== STAGE 1: LEARN ==================== -->
+  <section id="stage0">
+
+    <div class="card">
+      <h2>First, understand the rule</h2>
+      <p>A fraction bar simply means <strong>divided by</strong>.</p>
+
+      <div class="math-equation">
+        <span class="fraction lg">
+          <span class="num highlight-num">3</span>
+          <span class="den highlight-den">4</span>
+        </span>
+        <span>=</span>
+        <span>
+          <span class="highlight-num">3</span> &divide; <span class="highlight-den">4</span>
+        </span>
+      </div>
+
+      <div class="rule">
+        <strong>Important Rule:</strong><br>
+        <span class="highlight-num">Numerator</span> &divide; <span class="highlight-den">Denominator</span>
+        <ul style="margin: 8px 0 0 0; padding-left: 20px;">
+          <li>The <span class="highlight-num">numerator</span> (top number) goes <strong>inside</strong> the division bracket.</li>
+          <li>The <span class="highlight-den">denominator</span> (bottom number) goes <strong>outside</strong> the division bracket.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        Worked Example: Convert
+        <span class="fraction sm"><span class="num">3</span><span class="den">4</span></span>
+        into a decimal
+      </h2>
+
+      <div class="worked-step">
+        <span class="step-badge">Step 1</span>
+        <p>Set up the long division bracket and add a decimal point with trailing zeros (<span class="math-inline">3 = 3.00</span>).</p>
+        <div class="ld-box">
+          <div class="ld-grid">
+            <div class="ld-quotient"></div>
+            <div class="ld-divisor">4</div>
+            <div class="ld-dividend">3.00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="worked-step">
+        <span class="step-badge">Step 2</span>
+        <p>Can <span class="math-inline">4</span> divide into <span class="math-inline">3</span>? <strong>No</strong>, because <span class="math-inline">4</span> is larger than <span class="math-inline">3</span>. Write <strong>0.</strong> above the line.</p>
+        <div class="ld-box">
+          <div class="ld-grid">
+            <div class="ld-quotient">0.</div>
+            <div class="ld-divisor">4</div>
+            <div class="ld-dividend">3.00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="worked-step">
+        <span class="step-badge">Step 3</span>
+        <p>Look at <span class="math-inline">3.0</span> as <strong>30 tenths</strong>. How many times does <span class="math-inline">4</span> go into <span class="math-inline">30</span>?</p>
+        <p><span class="math-inline">4 &times; 7 = 28</span>, and <span class="math-inline">30 &minus; 28 = 2</span>.</p>
+        <div class="ld-box">
+          <div class="ld-grid">
+            <div class="ld-quotient">0.7</div>
+            <div class="ld-divisor">4</div>
+            <div class="ld-dividend">3.00</div>
+            <div class="ld-work"><span class="ld-sub">&minus;2 8</span></div>
+            <div class="ld-work">   2</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="worked-step">
+        <span class="step-badge">Step 4</span>
+        <p>Bring down the next <span class="math-inline">0</span> to make <span class="math-inline">20</span>. How many times does <span class="math-inline">4</span> go into <span class="math-inline">20</span>?</p>
+        <p><span class="math-inline">4 &times; 5 = 20</span>, and <span class="math-inline">20 &minus; 20 = 0</span> (no remainder).</p>
+        <div class="ld-box">
+          <div class="ld-grid">
+            <div class="ld-quotient">0.75</div>
+            <div class="ld-divisor">4</div>
+            <div class="ld-dividend">3.00</div>
+            <div class="ld-work"><span class="ld-sub">&minus;2 8</span></div>
+            <div class="ld-work">   20</div>
+            <div class="ld-work">  <span class="ld-sub">&minus;20</span></div>
+            <div class="ld-work">    0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rule">
+        <strong>Final Answer:</strong>
+        <span class="fraction sm"><span class="num">3</span><span class="den">4</span></span>
+        = <span class="math-inline">3 &divide; 4</span> = <strong>0.75</strong>
+      </div>
+
+      <button onclick="showStage(1)">I understand. Let's practise &rarr;</button>
+    </div>
+
+  </section>
+
+  <!-- ==================== STAGE 2: GUIDED ==================== -->
+  <section id="stage1" class="hidden">
+
+    <div class="card">
+      <h2>
+        Guided Practice: Convert
+        <span class="fraction sm"><span class="num">3</span><span class="den">5</span></span>
+        into a decimal
+      </h2>
+      <p>Complete each step one at a time. Watch the division bracket update as you solve each step.</p>
+
+      <div class="rule">
+        Remember: <strong>Numerator</strong> goes inside. <strong>Denominator</strong> goes outside.
+      </div>
+
+      <div class="guided-layout">
+        <div class="guided-main">
+          <div id="guidedQuestion"></div>
+          <div id="guidedFeedback" class="feedback"></div>
+          <div id="guidedHint" class="hint"></div>
+
+          <div style="margin-top: 12px;">
+            <button id="guidedCheck" onclick="checkGuided()">Check Answer</button>
+            <button id="guidedNext" class="secondary hidden" onclick="nextGuided()">Next Step &rarr;</button>
+          </div>
+        </div>
+
+        <div id="guidedVisual" class="ld-box"></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ==================== STAGE 3: PARTIALLY GUIDED ==================== -->
+  <section id="stage2" class="hidden">
+
+    <div class="card">
+      <h2>
+        Partially Guided Practice: Convert
+        <span class="fraction sm"><span class="num">3</span><span class="den">8</span></span>
+        into a decimal
+      </h2>
+      <p>Complete the long division steps with fewer hints.</p>
+
+      <div class="rule">
+        Use the four-step cycle: <strong>Divide &rarr; Multiply &rarr; Subtract &rarr; Bring down</strong>.
+      </div>
+
+      <div class="ld-box">
+        <div class="ld-grid">
+          <div class="ld-quotient">0.???</div>
+          <div class="ld-divisor">8</div>
+          <div class="ld-dividend">3.000</div>
+        </div>
+      </div>
+
+      <div id="partialQuestions"></div>
+      <div id="partialFeedback" class="feedback"></div>
+
+      <button onclick="checkPartial()">Check All Steps</button>
+      <button class="secondary" onclick="partialHints()">Show Hints</button>
+    </div>
+
+  </section>
+
+  <!-- ==================== STAGE 4: INDEPENDENT ==================== -->
+  <section id="stage3" class="hidden">
+
+    <div class="card">
+      <h2>Independent Practice</h2>
+      <p>Convert each fraction into a decimal. Click <strong>Open Division Bracket</strong> on any problem to fill in your subtraction steps directly inside the bracket.</p>
+
+      <div id="independentQuestions"></div>
+
+      <button onclick="checkIndependent()">Mark My Answers</button>
+      <button class="secondary" onclick="resetIndependent()">Reset All</button>
+
+      <div id="independentFeedback" class="feedback"></div>
+    </div>
+
+    <div class="card">
+      <h2>Challenge Questions</h2>
+
+      <div class="question">
+        <label for="challenge1">1. Why are we allowed to add zeros after the decimal point (e.g., changing 3 to 3.00) during division?</label>
+        <textarea id="challenge1" placeholder="Explain your answer..." rows="3" style="width:100%"></textarea>
+      </div>
+
+      <div class="question">
+        <label for="challenge2">
+          2. Convert
+          <span class="fraction sm"><span class="num">7</span><span class="den">16</span></span>
+          into a decimal.
+        </label>
+        <input class="std-input" id="challenge2" placeholder="Decimal answer">
+      </div>
+
+      <button onclick="checkChallenge()">Check Challenge</button>
+      <div id="challengeFeedback" class="feedback"></div>
+    </div>
+
+  </section>
+
+</div>
+
+<script>
+  let currentStage = 0;
+
+  function renderFractionHTML(num, den, size = 'sm') {
+    return `<span class="fraction ${size}"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+  }
+
+  function showStage(n) {
+    currentStage = n;
+
+    for (let i = 0; i < 4; i++) {
+      document.getElementById('stage' + i).classList.toggle('hidden', i !== n);
+      document.querySelectorAll('.tab')[i].classList.toggle('active', i === n);
+    }
+
+    document.getElementById('progress').style.width = ((n + 1) * 25) + '%';
+    document.getElementById('progressText').textContent = 'Stage ' + (n + 1) + ' of 4';
+  }
+
+  /* ==================== STAGE 2: GUIDED PRACTICE ==================== */
+  const guidedSteps = [
+    {
+      question: "Step 1: Which number goes <strong>INSIDE</strong> the division bracket?",
+      answer: "3",
+      hint: "Look at the numerator (top number) of the fraction.",
+      explanation: "Correct! The numerator 3 goes inside.",
+      visual: `<div class="ld-grid">
+                 <div class="ld-quotient"></div>
+                 <div class="ld-divisor">?</div>
+                 <div class="ld-dividend">?</div>
+               </div>`
+    },
+    {
+      question: "Step 2: Which number goes <strong>OUTSIDE</strong> the division bracket?",
+      answer: "5",
+      hint: "Look at the denominator (bottom number).",
+      explanation: "Correct! The denominator 5 goes outside.",
+      visual: `<div class="ld-grid">
+                 <div class="ld-quotient"></div>
+                 <div class="ld-divisor">?</div>
+                 <div class="ld-dividend">3.0</div>
+               </div>`
+    },
+    {
+      question: "Step 3: Can <span class='math-inline'>5</span> divide into <span class='math-inline'>3</span>? Enter the first digit in the answer above the line.",
+      answer: "0",
+      hint: "The divisor (5) is larger than the dividend (3).",
+      explanation: "Correct! The answer is smaller than 1, so begin with 0.",
+      visual: `<div class="ld-grid">
+                 <div class="ld-quotient">?</div>
+                 <div class="ld-divisor">5</div>
+                 <div class="ld-dividend">3.0</div>
+               </div>`
+    },
+    {
+      question: "Step 4: We write <span class='math-inline'>3.0</span>. How many tenths is <span class='math-inline'>3.0</span>?",
+      answer: "30",
+      hint: "Think about 3 whole ones split into tenths (3 &times; 10).",
+      explanation: "Correct! 3.0 is equal to 30 tenths.",
+      visual: `<div class="ld-grid">
+                 <div class="ld-quotient">0.</div>
+                 <div class="ld-divisor">5</div>
+                 <div class="ld-dividend">3.0</div>
+               </div>`
+    },
+    {
+      question: "Step 5: How many times does <span class='math-inline'>5</span> go into <span class='math-inline'>30</span>?",
+      answer: "6",
+      hint: "Use the 5 times table: 5 &times; ? = 30.",
+      explanation: "Correct! 5 &times; 6 = 30. Write 6 after the decimal point.",
+      visual: `<div class="ld-grid">
+                 <div class="ld-quotient">0.?</div>
+                 <div class="ld-divisor">5</div>
+                 <div class="ld-dividend">3.0</div>
+               </div>`
+    },
+    {
+      question: "Step 6: What is the remainder after <span class='math-inline'>30 &minus; 30</span>?",
+      answer: "0",
+      hint: "Subtract the multiplication result from 30.",
+      explanation: "Correct! The remainder is zero, so the division is complete.",
+      visual: `<div class="ld-grid">
+                 <div class="ld-quotient">0.6</div>
+                 <div class="ld-divisor">5</div>
+                 <div class="ld-dividend">3.0</div>
+                 <div class="ld-work"><span class="ld-sub">&minus;3 0</span></div>
+                 <div class="ld-work">   ?</div>
+               </div>`
+    }
+  ];
+
+  let guidedIndex = 0;
+
+  function renderGuided() {
+    const s = guidedSteps[guidedIndex];
+
+    document.getElementById('guidedQuestion').innerHTML = `
+      <h3>Step ${guidedIndex + 1} of ${guidedSteps.length}</h3>
+      <p>${s.question}</p>
+      <input class="std-input" id="guidedAnswer" placeholder="Your answer" autocomplete="off">
+      <button class="secondary" onclick="showGuidedHint()">Hint</button>
+    `;
+
+    document.getElementById('guidedVisual').innerHTML = s.visual;
+    document.getElementById('guidedFeedback').className = 'feedback';
+    document.getElementById('guidedHint').textContent = '';
+    document.getElementById('guidedCheck').classList.remove('hidden');
+    document.getElementById('guidedNext').classList.add('hidden');
+  }
+
+  function showGuidedHint() {
+    document.getElementById('guidedHint').innerHTML = "Hint: " + guidedSteps[guidedIndex].hint;
+  }
+
+  function checkGuided() {
+    const value = document.getElementById('guidedAnswer').value.trim();
+    const s = guidedSteps[guidedIndex];
+    const feedback = document.getElementById('guidedFeedback');
+
+    if (value === s.answer) {
+      feedback.className = 'feedback good';
+      feedback.textContent = s.explanation;
+      document.getElementById('guidedCheck').classList.add('hidden');
+      document.getElementById('guidedNext').classList.remove('hidden');
+    } else {
+      feedback.className = 'feedback bad';
+      feedback.textContent = "Not quite. Think carefully and try again.";
+    }
+  }
+
+  function nextGuided() {
+    guidedIndex++;
+
+    if (guidedIndex < guidedSteps.length) {
+      renderGuided();
+    } else {
+      document.getElementById('guidedQuestion').innerHTML = `
+        <h3>Excellent work!</h3>
+        <p>You completed the division.</p>
+        <div class="rule">
+          ${renderFractionHTML(3, 5)} = <span class="math-inline">3 &divide; 5</span> = <strong>0.6</strong>
+        </div>
+        <button onclick="showStage(2)">Move to partially guided practice &rarr;</button>
+      `;
+      document.getElementById('guidedVisual').innerHTML = `
+        <div class="ld-grid">
+          <div class="ld-quotient">0.6</div>
+          <div class="ld-divisor">5</div>
+          <div class="ld-dividend">3.0</div>
+          <div class="ld-work"><span class="ld-sub">&minus;3 0</span></div>
+          <div class="ld-work">   0</div>
+        </div>
+      `;
+      document.getElementById('guidedFeedback').className = 'feedback';
+      document.getElementById('guidedCheck').classList.add('hidden');
+      document.getElementById('guidedNext').classList.add('hidden');
+    }
+  }
+
+  renderGuided();
+
+  /* ==================== STAGE 3: PARTIALLY GUIDED ==================== */
+  const partialData = [
+    ["How many times does <span class='math-inline'>8</span> go into <span class='math-inline'>30</span>?", "3"],
+    ["What is <span class='math-inline'>3 &times; 8</span>?", "24"],
+    ["What is <span class='math-inline'>30 &minus; 24</span>?", "6"],
+    ["Bring down the next zero. What number do you get?", "60"],
+    ["How many times does <span class='math-inline'>8</span> go into <span class='math-inline'>60</span>?", "7"],
+    ["What is <span class='math-inline'>7 &times; 8</span>?", "56"],
+    ["What is the new remainder after <span class='math-inline'>60 &minus; 56</span>?", "4"],
+    ["Bring down another zero. What number do you get?", "40"],
+    ["How many times does <span class='math-inline'>8</span> go into <span class='math-inline'>40</span>?", "5"]
+  ];
+
+  function buildPartial() {
+    document.getElementById('partialQuestions').innerHTML =
+      partialData.map((q, i) => `
+        <div class="question">
+          <label for="partial${i}" style="font-weight:600;display:block;margin-bottom:8px;">${i + 1}. ${q[0]}</label>
+          <input class="std-input" id="partial${i}" placeholder="Answer" autocomplete="off">
+          <span id="partialResult${i}" class="small"></span>
+        </div>
+      `).join('');
+  }
+
+  function checkPartial() {
+    let score = 0;
+
+    partialData.forEach((q, i) => {
+      const value = document.getElementById('partial' + i).value.trim();
+      const result = document.getElementById('partialResult' + i);
+
+      if (value === q[1]) {
+        result.textContent = '✓ Correct';
+        result.style.color = '#176647';
+        score++;
+      } else {
+        result.textContent = '✗ Try again';
+        result.style.color = '#a52d2d';
+      }
+    });
+
+    const f = document.getElementById('partialFeedback');
+    f.className = 'feedback ' + (score === partialData.length ? 'good' : 'bad');
+    f.innerHTML = score === partialData.length
+      ? `Perfect! ${score}/${partialData.length} steps correct. Therefore, ${renderFractionHTML(3, 8)} = <strong>0.375</strong>.`
+      : `You completed ${score} out of ${partialData.length} steps.`;
+  }
+
+  function partialHints() {
+    alert(
+      "Hints:\n" +
+      "1. Use the 8 times table.\n" +
+      "2. Multiply the quotient digit by 8.\n" +
+      "3. Subtract to find the remainder.\n" +
+      "4. Bring down the next zero and repeat."
+    );
+  }
+
+  buildPartial();
+
+  /* ==================== STAGE 4: INDEPENDENT + LIVE BRACKET WORKSPACE ==================== */
+  const independent = [
+    { num: 1, den: 2,  answer: "0.5" },
+    { num: 4, den: 5,  answer: "0.8" },
+    { num: 3, den: 8,  answer: "0.375" },
+    { num: 5, den: 8,  answer: "0.625" },
+    { num: 7, den: 8,  answer: "0.875" },
+    { num: 3, den: 16, answer: "0.1875" },
+    { num: 7, den: 20, answer: "0.35" },
+    { num: 9, den: 25, answer: "0.36" }
+  ];
+
+  // Dynamically calculates every quotient digit, product subtracted, and remainder+brought-down value
+  function computeLongDivisionSteps(num, den) {
+    const decimalPart = (num / den).toString().split('.')[1] || '';
+    const digits = decimalPart.split('');
+    const steps = [];
+    let current = num * 10;
+
+    digits.forEach((digitChar, idx) => {
+      const qDigit = parseInt(digitChar, 10);
+      const product = qDigit * den;
+      const remainder = current - product;
+      const nextBroughtDown = idx < digits.length - 1 ? remainder * 10 : 0;
+
+      steps.push({
+        qDigit: String(qDigit),
+        product: String(product),
+        nextValue: String(nextBroughtDown)
+      });
+
+      current = nextBroughtDown;
+    });
+
+    return {
+      dividendDisplay: num + '.' + '0'.repeat(digits.length),
+      steps
+    };
+  }
+
+  function buildScratchpadHTML(q, qIndex) {
+    const ld = computeLongDivisionSteps(q.num, q.den);
+
+    // Quotient input cells above the bracket
+    const quotientInputs = ld.steps.map((step, sIdx) => `
+      <input
+        type="text"
+        maxlength="1"
+        class="ld-cell q-digit"
+        id="sp_${qIndex}_q_${sIdx}"
+        data-expected="${step.qDigit}"
+        aria-label="Quotient decimal digit ${sIdx + 1}"
+      >
+    `).join('');
+
+    // Subtraction & bring-down rows inside the bracket
+    const stepRows = ld.steps.map((step, sIdx) => {
+      const indentPx = sIdx * 16;
+      const isLast = sIdx === ld.steps.length - 1;
+      return `
+        <div class="ld-int-row" style="padding-left: ${10 + indentPx}px;">
+          <span class="ld-int-sub-line">
+            <span class="minus-sign">&minus;</span>
+            <input
+              type="text"
+              class="ld-cell step-num"
+              id="sp_${qIndex}_sub_${sIdx}"
+              data-expected="${step.product}"
+              placeholder="?"
+              aria-label="Step ${sIdx + 1} subtract amount"
+            >
+          </span>
+        </div>
+        <div class="ld-int-row" style="padding-left: ${24 + indentPx}px;">
+          <input
+            type="text"
+            class="ld-cell step-num"
+            id="sp_${qIndex}_rem_${sIdx}"
+            data-expected="${step.nextValue}"
+            placeholder="${isLast ? '0' : '?'}"
+            aria-label="${isLast ? 'Final remainder' : 'Remainder with zero brought down'}"
+          >
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="scratchpad-title">Interactive Division Bracket (Fill in each step)</div>
+      <div class="ld-interactive" id="sp_grid_${qIndex}">
+        <div class="ld-int-quotient">
+          <span>0.</span>${quotientInputs}
+        </div>
+        <div class="ld-int-divisor">${q.den}</div>
+        <div class="ld-int-dividend">${ld.dividendDisplay}</div>
+        ${stepRows}
+      </div>
+      <div style="margin-top: 10px;">
+        <button type="button" class="secondary sm-btn" onclick="checkScratchpad(${qIndex})">Check Working</button>
+        <button type="button" class="secondary sm-btn" onclick="clearScratchpad(${qIndex})">Clear Working</button>
+        <span id="sp_status_${qIndex}" class="small"></span>
+      </div>
+    `;
+  }
+
+  function toggleScratchpad(qIndex) {
+    const box = document.getElementById(`scratchpad_${qIndex}`);
+    const btn = document.getElementById(`sp_toggle_${qIndex}`);
+    const isHidden = box.classList.contains('hidden');
+
+    box.classList.toggle('hidden');
+    btn.textContent = isHidden ? 'Hide Division Bracket' : 'Open Division Bracket';
+  }
+
+  function checkScratchpad(qIndex) {
+    const grid = document.getElementById(`sp_grid_${qIndex}`);
+    const cells = grid.querySelectorAll('input.ld-cell');
+    let allRight = true;
+
+    cells.forEach(cell => {
+      const expected = cell.dataset.expected;
+      const val = cell.value.trim();
+      cell.classList.remove('cell-ok', 'cell-err');
+
+      if (val === expected) {
+        cell.classList.add('cell-ok');
+      } else {
+        cell.classList.add('cell-err');
+        allRight = false;
+      }
+    });
+
+    const status = document.getElementById(`sp_status_${qIndex}`);
+    if (allRight) {
+      status.textContent = '✓ All division steps are correct! Copy your quotient into the final answer box.';
+      status.style.color = '#176647';
+      // Auto-fill the final answer input for convenience if empty
+      const mainInput = document.getElementById(`ind${qIndex}`);
+      if (!mainInput.value.trim()) {
+        mainInput.value = independent[qIndex].answer;
+      }
+    } else {
+      status.textContent = '✗ Some steps need fixing (highlighted in red).';
+      status.style.color = '#a52d2d';
+    }
+  }
+
+  function clearScratchpad(qIndex) {
+    const grid = document.getElementById(`sp_grid_${qIndex}`);
+    grid.querySelectorAll('input.ld-cell').forEach(cell => {
+      cell.value = '';
+      cell.classList.remove('cell-ok', 'cell-err');
+    });
+    document.getElementById(`sp_status_${qIndex}`).textContent = '';
+  }
+
+  function buildIndependent() {
+    document.getElementById('independentQuestions').innerHTML =
+      independent.map((q, i) => `
+        <div class="question">
+          <div class="question-header">
+            <label for="ind${i}">
+              ${i + 1}. Convert ${renderFractionHTML(q.num, q.den)} into a decimal.
+            </label>
+            <button type="button" class="secondary sm-btn" id="sp_toggle_${i}" onclick="toggleScratchpad(${i})">
+              Open Division Bracket
+            </button>
+          </div>
+
+          <div>
+            <input class="std-input" id="ind${i}" placeholder="Decimal answer" autocomplete="off">
+            <span class="small" id="indResult${i}"></span>
+          </div>
+
+          <div class="scratchpad-wrap hidden" id="scratchpad_${i}">
+            ${buildScratchpadHTML(q, i)}
+          </div>
+        </div>
+      `).join('');
+  }
+
+  function checkIndependent() {
+    let score = 0;
+
+    independent.forEach((q, i) => {
+      const value = document.getElementById('ind' + i).value.trim();
+      const result = document.getElementById('indResult' + i);
+
+      if (value === q.answer) {
+        result.textContent = '✓ Correct';
+        result.style.color = '#176647';
+        score++;
+      } else {
+        result.textContent = '✗ Try again';
+        result.style.color = '#a52d2d';
+      }
+    });
+
+    const f = document.getElementById('independentFeedback');
+    f.className = 'feedback ' + (score === independent.length ? 'good' : 'bad');
+    f.innerHTML = `<span class="score">${score}/${independent.length}</span><br>` +
+      (score === independent.length
+        ? "Outstanding! You have mastered these conversions."
+        : "Keep practising. Open the division bracket on any missed question to check your subtraction steps.");
+  }
+
+  function resetIndependent() {
+    buildIndependent();
+    document.getElementById('independentFeedback').className = 'feedback';
+  }
+
+  function checkChallenge() {
+    const explanation = document.getElementById('challenge1').value.toLowerCase();
+    const answer = document.getElementById('challenge2').value.trim();
+    const feedback = document.getElementById('challengeFeedback');
+
+    const explanationOK =
+      explanation.length > 15 &&
+      (explanation.includes('remainder') ||
+       explanation.includes('decimal') ||
+       explanation.includes('value') ||
+       explanation.includes('continue') ||
+       explanation.includes('divide') ||
+       explanation.includes('place'));
+
+    const answerOK = answer === '0.4375';
+
+    feedback.className = 'feedback ' + (explanationOK && answerOK ? 'good' : 'bad');
+    feedback.innerHTML =
+      `Explanation: ${explanationOK ? '✓ Good explanation (adding trailing zeros after a decimal point does not change the number’s value).' : 'Review why adding trailing zeros after a decimal point keeps the value unchanged while allowing division to continue.'}<br>` +
+      `7/16: ${answerOK ? '✓ Correct (0.4375)' : 'Try again. Divide 7 by 16.'}`;
+  }
+
+  buildIndependent();
+</script>
+
+</body>
+</html>
