@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multiplication &amp; Division of Fractions Worksheet</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f3f2fc;
+      color: #292744;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      padding: 22px;
+    }
+
+    /* Header */
+    header {
+      background: #302b59;
+      color: #ffffff;
+      padding: 28px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+
+    header .eyebrow {
+      font-size: 13px;
+      letter-spacing: 1.2px;
+      font-weight: bold;
+      color: #b8adff;
+    }
+
+    header h1 {
+      margin: 6px 0;
+      font-size: 30px;
+    }
+
+    header p {
+      color: #dedafc;
+      margin: 0;
+    }
+
+    /* Cards & Rules */
+    .card {
+      background: #ffffff;
+      padding: 26px;
+      border-radius: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 15px rgba(40, 36, 74, 0.05);
+    }
+
+    h2 {
+      margin-top: 0;
+      color: #241f47;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .rule {
+      background: #f0edff;
+      padding: 16px 18px;
+      border-left: 4px solid #6756c5;
+      border-radius: 8px;
+    }
+
+    .rule.div-rule {
+      background: #eaf8f6;
+      border-left-color: #168b83;
+    }
+
+    .rule-title {
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 6px;
+      color: #292744;
+    }
+
+    /* Stacked Mathematical Fractions */
+    .fraction {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 5px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .fraction .num {
+      border-bottom: 2px solid currentColor;
+      padding: 0 7px 2px 7px;
+    }
+
+    .fraction .den {
+      padding: 2px 7px 0 7px;
+    }
+
+    .fraction.md {
+      font-size: 21px;
+    }
+
+    .fraction.sm {
+      font-size: 17px;
+    }
+
+    .mixed-num {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      font-weight: 700;
+      font-size: 21px;
+      margin: 0 4px;
+    }
+
+    .whole-num {
+      font-weight: 700;
+      font-size: 22px;
+      margin: 0 6px;
+    }
+
+    .operator {
+      font-size: 22px;
+      font-weight: 700;
+      color: #6756c5;
+      margin: 0 8px;
+    }
+
+    .operator.div-op {
+      color: #168b83;
+    }
+
+    /* Question Layout */
+    .question {
+      border: 1px solid #e5e1f2;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 14px 0;
+      background: #fcfbfe;
+    }
+
+    .q-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .q-expression {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 20px;
+    }
+
+    .q-num-badge {
+      background: #e8e4fa;
+      color: #41377d;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-right: 10px;
+    }
+
+    /* Stacked Fraction Answer Input */
+    .answer-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1.5px solid #dcd7f2;
+    }
+
+    .frac-input-stack {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .frac-bar {
+      width: 64px;
+      height: 2.5px;
+      background: #292744;
+      border-radius: 2px;
+    }
+
+    input.frac-field {
+      width: 60px;
+      padding: 6px 4px;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 700;
+      border: 1.5px solid #b8adff;
+      border-radius: 7px;
+      color: #292744;
+      font-family: inherit;
+    }
+
+    input.frac-field:focus {
+      outline: none;
+      border-color: #6756c5;
+      box-shadow: 0 0 0 3px rgba(103, 86, 197, 0.15);
+    }
+
+    input.frac-field.ok {
+      border-color: #176647;
+      background: #e4f7ed;
+      color: #176647;
+    }
+
+    input.frac-field.err {
+      border-color: #a52d2d;
+      background: #fff0ee;
+      color: #a52d2d;
+    }
+
+    /* Buttons & Feedback */
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 11px 18px;
+      background: #6756c5;
+      color: #ffffff;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 15px;
+      margin: 4px 4px 4px 0;
+      transition: opacity 0.2s;
+    }
+
+    button:hover {
+      opacity: 0.88;
+    }
+
+    button.secondary {
+      background: #e8e4fa;
+      color: #41377d;
+    }
+
+    button.hint-btn {
+      padding: 6px 11px;
+      font-size: 13px;
+      background: #f0edff;
+      color: #554b89;
+    }
+
+    .q-status {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .q-hint {
+      margin-top: 8px;
+      font-size: 14px;
+      color: #554b89;
+      background: #f4f2fc;
+      padding: 8px 12px;
+      border-radius: 7px;
+      display: none;
+    }
+
+    .feedback {
+      padding: 16px 18px;
+      border-radius: 10px;
+      margin-top: 16px;
+      display: none;
+      font-weight: 500;
+    }
+
+    .good {
+      display: block;
+      background: #e4f7ed;
+      color: #176647;
+      border: 1px solid #b8ebd0;
+    }
+
+    .bad {
+      display: block;
+      background: #fff0ee;
+      color: #a52d2d;
+      border: 1px solid #f5c6c0;
+    }
+
+    .score {
+      font-size: 22px;
+      font-weight: bold;
+      color: #168b83;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 12px;
+      }
+      .card {
+        padding: 18px;
+      }
+      .q-top {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="eyebrow">MATHEMATICS · PRACTICE WORKSHEET</div>
+    <h1>Multiplying &amp; Dividing Fractions</h1>
+    <p>Solve all 7 questions. Write every answer as a fraction in its <strong>simplest form</strong> (improper fractions are fine).</p>
+  </header>
+
+  <!-- Quick Reminder Card -->
+  <div class="card">
+    <h2>Quick Rules Reminder</h2>
+    <div class="rules-grid">
+      <div class="rule">
+        <div class="rule-title">Multiplying Fractions (&times;)</div>
+        Multiply numerators together and denominators together:<br>
+        <div style="margin-top: 8px;">
+          <span class="fraction sm"><span class="num">a</span><span class="den">b</span></span>
+          &times;
+          <span class="fraction sm"><span class="num">c</span><span class="den">d</span></span>
+          =
+          <span class="fraction sm"><span class="num">a &times; c</span><span class="den">b &times; d</span></span>
+        </div>
+      </div>
+
+      <div class="rule div-rule">
+        <div class="rule-title">Dividing Fractions (&divide;) — Keep, Change, Flip</div>
+        Keep the 1st fraction, change <strong>&divide;</strong> to <strong>&times;</strong>, and flip the 2nd fraction:<br>
+        <div style="margin-top: 8px;">
+          <span class="fraction sm"><span class="num">a</span><span class="den">b</span></span>
+          &divide;
+          <span class="fraction sm"><span class="num">c</span><span class="den">d</span></span>
+          =
+          <span class="fraction sm"><span class="num">a</span><span class="den">b</span></span>
+          &times;
+          <span class="fraction sm"><span class="num">d</span><span class="den">c</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7 Practice Questions -->
+  <div class="card">
+    <h2>Practice Questions (7 Questions)</h2>
+    <div id="questionsContainer"></div>
+
+    <div style="margin-top: 18px;">
+      <button onclick="checkAll()">Mark Worksheet</button>
+      <button class="secondary" onclick="resetWorksheet()">Reset Answers</button>
+    </div>
+
+    <div id="overallFeedback" class="feedback"></div>
+  </div>
+
+</div>
+
+<script>
+  function fracHTML(num, den, size = 'md') {
+    return `<span class="fraction ${size}"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+  }
+
+  function mixedHTML(whole, num, den) {
+    return `<span class="mixed-num"><span>${whole}</span>${fracHTML(num, den, 'md')}</span>`;
+  }
+
+  // 7 curated questions covering multiplication & division of fractions
+  const questions = [
+    {
+      exprHTML: `${fracHTML(2, 3)} <span class="operator">&times;</span> ${fracHTML(4, 5)}`,
+      ansNum: 8,
+      ansDen: 15,
+      hint: "Multiply tops (2 × 4) and multiply bottoms (3 × 5)."
+    },
+    {
+      exprHTML: `${fracHTML(3, 4)} <span class="operator">&times;</span> ${fracHTML(2, 9)}`,
+      ansNum: 1,
+      ansDen: 6,
+      hint: "3 × 2 = 6 and 4 × 9 = 36, giving 6/36. Divide top and bottom by 6 to simplify."
+    },
+    {
+      exprHTML: `<span class="whole-num">5</span> <span class="operator">&times;</span> ${fracHTML(3, 8)}`,
+      ansNum: 15,
+      ansDen: 8,
+      hint: "Write 5 as 5/1, then multiply: (5 × 3) / (1 × 8)."
+    },
+    {
+      exprHTML: `${fracHTML(3, 5)} <span class="operator div-op">&divide;</span> ${fracHTML(2, 7)}`,
+      ansNum: 21,
+      ansDen: 10,
+      hint: "Keep 3/5, change ÷ to ×, and flip 2/7 to 7/2. Then multiply."
+    },
+    {
+      exprHTML: `${fracHTML(4, 9)} <span class="operator div-op">&divide;</span> ${fracHTML(2, 3)}`,
+      ansNum: 2,
+      ansDen: 3,
+      hint: "Flip 2/3 to 3/2 → (4/9) × (3/2) = 12/18. Simplify by dividing by 6."
+    },
+    {
+      exprHTML: `${mixedHTML(1, 1, 2)} <span class="operator">&times;</span> ${fracHTML(4, 5)}`,
+      ansNum: 6,
+      ansDen: 5,
+      hint: "First convert 1½ into an improper fraction (3/2), then multiply by 4/5."
+    },
+    {
+      exprHTML: `${fracHTML(5, 6)} <span class="operator div-op">&divide;</span> <span class="whole-num">3</span>`,
+      ansNum: 5,
+      ansDen: 18,
+      hint: "Write 3 as 3/1, then flip it to 1/3 → (5/6) × (1/3)."
+    }
+  ];
+
+  function buildWorksheet() {
+    const container = document.getElementById('questionsContainer');
+    container.innerHTML = questions.map((q, i) => `
+      <div class="question">
+        <div class="q-top">
+          <div class="q-expression">
+            <span class="q-num-badge">Q${i + 1}</span>
+            ${q.exprHTML}
+            <span class="operator">=</span>
+            <div class="answer-box">
+              <div class="frac-input-stack">
+                <input
+                  type="number"
+                  class="frac-field"
+                  id="num_${i}"
+                  placeholder="Top"
+                  aria-label="Question ${i + 1} numerator"
+                >
+                <div class="frac-bar"></div>
+                <input
+                  type="number"
+                  class="frac-field"
+                  id="den_${i}"
+                  placeholder="Bottom"
+                  aria-label="Question ${i + 1} denominator"
+                >
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="hint-btn" onclick="toggleHint(${i})">Show Hint</button>
+        </div>
+
+        <div class="q-hint" id="hint_${i}"><strong>Hint:</strong> ${q.hint}</div>
+        <div class="q-status" id="status_${i}"></div>
+      </div>
+    `).join('');
+  }
+
+  function toggleHint(i) {
+    const hintEl = document.getElementById(`hint_${i}`);
+    const isVisible = hintEl.style.display === 'block';
+    hintEl.style.display = isVisible ? 'none' : 'block';
+  }
+
+  function checkAll() {
+    let score = 0;
+
+    questions.forEach((q, i) => {
+      const numInput = document.getElementById(`num_${i}`);
+      const denInput = document.getElementById(`den_${i}`);
+      const statusEl = document.getElementById(`status_${i}`);
+
+      const userNum = parseInt(numInput.value.trim(), 10);
+      const userDen = parseInt(denInput.value.trim(), 10);
+
+      numInput.classList.remove('ok', 'err');
+      denInput.classList.remove('ok', 'err');
+
+      if (isNaN(userNum) || isNaN(userDen) || userDen === 0) {
+        statusEl.textContent = 'Please enter both a numerator and a non-zero denominator.';
+        statusEl.style.color = '#a52d2d';
+        return;
+      }
+
+      if (userNum === q.ansNum && userDen === q.ansDen) {
+        numInput.classList.add('ok');
+        denInput.classList.add('ok');
+        statusEl.textContent = '✓ Correct!';
+        statusEl.style.color = '#176647';
+        score++;
+      } else if (userNum * q.ansDen === userDen * q.ansNum) {
+        // Equivalent fraction, but not fully simplified
+        numInput.classList.add('err');
+        denInput.classList.add('err');
+        statusEl.textContent = 'Almost! Your value is right, but please simplify the fraction completely.';
+        statusEl.style.color = '#b26a00';
+      } else {
+        numInput.classList.add('err');
+        denInput.classList.add('err');
+        statusEl.textContent = '✗ Not quite. Check the hint and try again.';
+        statusEl.style.color = '#a52d2d';
+      }
+    });
+
+    const fb = document.getElementById('overallFeedback');
+    fb.className = 'feedback ' + (score === questions.length ? 'good' : 'bad');
+    fb.innerHTML = `<span class="score">${score} / ${questions.length}</span><br>` +
+      (score === questions.length
+        ? 'Excellent work! Every fraction is accurate and simplified.'
+        : 'Review the highlighted questions above and click "Mark Worksheet" again.');
+  }
+
+  function resetWorksheet() {
+    buildWorksheet();
+    document.getElementById('overallFeedback').className = 'feedback';
+  }
+
+  buildWorksheet();
+</script>
+
+</body>
+</html>
